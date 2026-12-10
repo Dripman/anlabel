@@ -1,7 +1,7 @@
 <Window x:Class="ANLAbel.App.OperationsOverviewWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ANLAbel - Local Operations"
+        Title="ANLAbel - 本地运行概览"
         Width="1040"
         Height="700"
         MinWidth="900"
@@ -10,7 +10,7 @@
         Loaded="OperationsOverviewWindow_Loaded"
         PreviewKeyDown="OperationsOverviewWindow_PreviewKeyDown"
         AutomationProperties.AutomationId="CC.P1.Overview.Root"
-        AutomationProperties.Name="Local operations overview">
+        AutomationProperties.Name="本地运行概览">
     <Window.Resources>
         <Style x:Key="OverviewCard" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource AppSurfaceBrush}"/>
@@ -44,10 +44,10 @@
                     IsEnabled="{Binding CanRefresh}"
                     Click="RefreshButton_Click"
                     AutomationProperties.AutomationId="CC.P1.Overview.Refresh"
-                    AutomationProperties.Name="Refresh local operations evidence"/>
+                    AutomationProperties.Name="刷新本地运行凭据"/>
             <StackPanel>
-                <TextBlock Text="Local Operations" FontSize="23" FontWeight="SemiBold"/>
-                <TextBlock Text="One read-only view of queue health and durable print recovery. No action retries automatically."
+                <TextBlock Text="本地运行概览" FontSize="23" FontWeight="SemiBold"/>
+                <TextBlock Text="队列健康状态与持久化打印恢复的只读总览。任何操作均不会自动重试。"
                            Margin="0,4,0,0" Style="{StaticResource OverviewMuted}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,7,0,0"
                             AutomationProperties.AutomationId="CC.P1.Overview.Status">
@@ -70,7 +70,7 @@
                     <Border Grid.Column="0" Style="{StaticResource OverviewCard}"
                             AutomationProperties.AutomationId="CC.P1.Overview.Queue">
                         <StackPanel>
-                            <TextBlock Text="Printer queue" Style="{StaticResource OverviewSectionTitle}"/>
+                            <TextBlock Text="打印机队列" Style="{StaticResource OverviewSectionTitle}"/>
                             <TextBlock Text="{Binding QueueStateText}" Margin="0,12,0,0" FontSize="18" FontWeight="SemiBold" Foreground="#173B72"/>
                             <TextBlock Text="{Binding QueueName}" Margin="0,5,0,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="{Binding QueueDetailText}" Margin="0,7,0,0" Style="{StaticResource OverviewMuted}"/>
@@ -81,10 +81,10 @@
                     <Border Grid.Column="2" Style="{StaticResource OverviewCard}"
                             AutomationProperties.AutomationId="CC.P1.Overview.Recovery">
                         <StackPanel>
-                            <TextBlock Text="Print recovery" Style="{StaticResource OverviewSectionTitle}"/>
+                            <TextBlock Text="打印恢复" Style="{StaticResource OverviewSectionTitle}"/>
                             <TextBlock Text="{Binding RecoveryStateText}" Margin="0,12,0,0" FontSize="18" FontWeight="SemiBold" Foreground="#9A3412"/>
                             <TextBlock Text="{Binding RecoveryDetailText}" Margin="0,7,0,0" Style="{StaticResource OverviewMuted}"/>
-                            <TextBlock Text="Operator review is explicit; recovery never implies physical output or permission to reprint."
+                            <TextBlock Text="操作员复核需显式确认；恢复状态不代表已完成物理出纸或自动允许补打。"
                                        Margin="0,9,0,0" FontSize="11" Style="{StaticResource OverviewMuted}"/>
                         </StackPanel>
                     </Border>
@@ -92,7 +92,7 @@
 
                 <Border Margin="0,14,0,0" Style="{StaticResource OverviewCard}">
                     <StackPanel>
-                        <TextBlock Text="Jobs requiring review" Style="{StaticResource OverviewSectionTitle}"/>
+                        <TextBlock Text="待复核作业" Style="{StaticResource OverviewSectionTitle}"/>
                         <DataGrid ItemsSource="{Binding Candidates}"
                                   Margin="0,10,0,0"
                                   MaxHeight="230"
@@ -103,15 +103,15 @@
                                   CanUserDeleteRows="False"
                                   SelectionMode="Single"
                                   AutomationProperties.AutomationId="CC.P1.Overview.Jobs"
-                                  AutomationProperties.Name="Print jobs requiring review">
+                                  AutomationProperties.Name="待复核的打印作业">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Job" Binding="{Binding JobId}" Width="190"/>
-                                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="110"/>
-                                <DataGridTextColumn Header="Action" Binding="{Binding OperatorAction}" Width="135"/>
-                                <DataGridTextColumn Header="Printer" Binding="{Binding PrinterName}" Width="150"/>
-                                <DataGridTextColumn Header="Queue" Binding="{Binding QueueState}" Width="105"/>
-                                <DataGridTextColumn Header="Last event" Binding="{Binding LastEventUtc, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155"/>
-                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*"/>
+                                <DataGridTextColumn Header="作业" Binding="{Binding JobId}" Width="190"/>
+                                <DataGridTextColumn Header="状态" Binding="{Binding State}" Width="110"/>
+                                <DataGridTextColumn Header="操作" Binding="{Binding OperatorAction}" Width="135"/>
+                                <DataGridTextColumn Header="打印机" Binding="{Binding PrinterName}" Width="150"/>
+                                <DataGridTextColumn Header="队列" Binding="{Binding QueueState}" Width="105"/>
+                                <DataGridTextColumn Header="最后事件" Binding="{Binding LastEventUtc, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}" Width="155"/>
+                                <DataGridTextColumn Header="原因" Binding="{Binding Reason}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>
@@ -120,7 +120,7 @@
                 <Border Margin="0,14,0,0" Style="{StaticResource OverviewCard}"
                         AutomationProperties.AutomationId="CC.P1.Overview.Diagnostics">
                     <StackPanel>
-                        <TextBlock Text="Diagnostics" Style="{StaticResource OverviewSectionTitle}"/>
+                        <TextBlock Text="诊断信息" Style="{StaticResource OverviewSectionTitle}"/>
                         <TextBlock Text="{Binding DiagnosticsText}" Margin="0,9,0,0" Style="{StaticResource OverviewMuted}"/>
                     </StackPanel>
                 </Border>
@@ -128,15 +128,15 @@
         </ScrollViewer>
 
         <DockPanel Grid.Row="2" Margin="0,14,0,0">
-            <Button DockPanel.Dock="Right" Content="Close" MinWidth="84" Click="CloseButton_Click"
-                    AutomationProperties.AutomationId="CC.P1.Overview.Close" AutomationProperties.Name="Close local operations overview"/>
+            <Button DockPanel.Dock="Right" Content="关闭" MinWidth="84" Click="CloseButton_Click"
+                    AutomationProperties.AutomationId="CC.P1.Overview.Close" AutomationProperties.Name="关闭本地运行概览"/>
             <StackPanel Orientation="Horizontal">
-                <Button Content="Printer Setup" Margin="0,0,8,0" Click="OpenPrinterSetup_Click"
-                        AutomationProperties.AutomationId="CC.P1.Overview.OpenPrinterSetup" AutomationProperties.Name="Open printer setup"/>
-                <Button Content="Print Center" Margin="0,0,8,0" Click="OpenPrintCenter_Click"
-                        AutomationProperties.AutomationId="CC.P1.Overview.OpenPrintCenter" AutomationProperties.Name="Open print center"/>
-                <Button Content="Print History" Click="OpenPrintHistory_Click"
-                        AutomationProperties.AutomationId="CC.P1.Overview.OpenHistory" AutomationProperties.Name="Open print history"/>
+                <Button Content="打印机设置" Margin="0,0,8,0" Click="OpenPrinterSetup_Click"
+                        AutomationProperties.AutomationId="CC.P1.Overview.OpenPrinterSetup" AutomationProperties.Name="打开打印机设置"/>
+                <Button Content="打印中心" Margin="0,0,8,0" Click="OpenPrintCenter_Click"
+                        AutomationProperties.AutomationId="CC.P1.Overview.OpenPrintCenter" AutomationProperties.Name="打开打印中心"/>
+                <Button Content="打印历史" Click="OpenPrintHistory_Click"
+                        AutomationProperties.AutomationId="CC.P1.Overview.OpenHistory" AutomationProperties.Name="打开打印历史"/>
             </StackPanel>
         </DockPanel>
     </Grid>

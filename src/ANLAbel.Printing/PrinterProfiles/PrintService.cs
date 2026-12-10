@@ -1044,23 +1044,14 @@ public sealed class PrintService
             ?? dialog.PrintTicket
             ?? dialog.PrintQueue.DefaultPrintTicket
             ?? new PrintTicket();
-        var validation = dialog.PrintQueue.MergeAndValidatePrintTicket(dialog.PrintQueue.UserPrintTicket, requestedTicket);
-        if (validation.ValidatedPrintTicket is null)
-        {
-            throw new InvalidOperationException("The printer driver did not return a valid effective PrintTicket.");
-        }
+        var validatedTicket = ResolveEffectivePrintTicket(dialog.PrintQueue, requestedTicket, template);
 
-        if (validation.ConflictStatus != ConflictStatus.NoConflict)
-        {
-            throw new InvalidOperationException("The printer driver reported a PrintTicket conflict. Review printer settings before printing.");
-        }
-
-        dialog.PrintTicket = validation.ValidatedPrintTicket;
-        EnsureEffectiveMediaSize(validation.ValidatedPrintTicket, template);
+        dialog.PrintTicket = validatedTicket;
+        var mediaSizeMatched = EnsureEffectiveMediaSize(validatedTicket, template);
         PrintCapabilities? capabilities = null;
         try
         {
-            capabilities = dialog.PrintQueue.GetPrintCapabilities(validation.ValidatedPrintTicket);
+            capabilities = dialog.PrintQueue.GetPrintCapabilities(validatedTicket);
         }
         catch
         {
@@ -1068,10 +1059,10 @@ public sealed class PrintService
             // ticket, but mark printable bounds unverified in the plan.
         }
 
-        var effectiveMedia = validation.ValidatedPrintTicket.PageMediaSize;
+        var effectiveMedia = validatedTicket.PageMediaSize;
         double? mediaWidthDip = effectiveMedia?.Width;
         double? mediaHeightDip = effectiveMedia?.Height;
-        var imageableArea = capabilities?.PageImageableArea;
+        var imageableArea = mediaSizeMatched ? capabilities?.PageImageableArea : null;
         if (imageableArea is not null)
         {
             var areaValidation = PrintableAreaContract.Validate(
@@ -1083,14 +1074,16 @@ public sealed class PrintService
                 mediaHeightDip);
             if (!areaValidation.HasUsableGeometry)
             {
-                throw new InvalidOperationException(
-                    $"The printer driver returned an invalid imageable area ({areaValidation.FailureCode}). Review the selected stock/driver before printing.");
+                // Thermal drivers (e.g., Deli DL-888B) may report a printhead
+                // imageable area wider than the selected label media. Fall back
+                // to unverified bounds so rendering uses the exact template size.
+                imageableArea = null;
             }
         }
 
         var plan = CreatePlan(
             template,
-            validation.ValidatedPrintTicket,
+            validatedTicket,
             imageableArea,
             mediaWidthDip,
             mediaHeightDip);
@@ -1105,7 +1098,7 @@ public sealed class PrintService
         {
             PrinterName = dialog.PrintQueue.FullName,
             RequestedTicketHash = requestedTicketHashOverride ?? HashPrintTicket(requestedTicket),
-            EffectiveTicketHash = HashPrintTicket(validation.ValidatedPrintTicket),
+            EffectiveTicketHash = HashPrintTicket(validatedTicket),
             DpiX = plan.DpiX,
             DpiY = plan.DpiY,
             LabelWidthDots = plan.DeviceGeometry.LabelWidthDots,
@@ -1136,7 +1129,83 @@ public sealed class PrintService
         return plan.WithEffectiveOutput(contract);
     }
 
-    private static void EnsureEffectiveMediaSize(PrintTicket ticket, LabelTemplate template)
+    private static PrintTicket ResolveEffectivePrintTicket(
+        PrintQueue queue,
+        PrintTicket requestedTicket,
+        LabelTemplate template)
+    {
+        var results = new List<System.Printing.ValidationResult?>();
+        var candidates = new List<PrintTicketCandidate>();
+
+        void TryAddCandidate(PrintTicket? baseTicket, PrintTicket? deltaTicket)
+        {
+            try
+            {
+                var merged = queue.MergeAndValidatePrintTicket(baseTicket, deltaTicket);
+                var validTicket = merged.ValidatedPrintTicket;
+                results.Add(merged);
+                candidates.Add(new PrintTicketCandidate(
+                    HasValidTicket: validTicket is not null,
+                    IsNoConflict: merged.ConflictStatus == ConflictStatus.NoConflict,
+                    MediaMatches: validTicket is not null && EnsureEffectiveMediaSize(validTicket, template)));
+            }
+            catch
+            {
+                results.Add(null);
+                candidates.Add(default);
+            }
+        }
+
+        TryAddCandidate(queue.UserPrintTicket, requestedTicket);
+        var best = PrintTicketValidationPolicy.SelectBestCandidateIndex(candidates);
+        if (best >= 0 && candidates[best].IsNoConflict && candidates[best].MediaMatches && results[best] is { } directMatch)
+        {
+            return directMatch.ValidatedPrintTicket!;
+        }
+
+        // Many thermal drivers (e.g., Deli DL-888B) report ConflictResolved when
+        // template DPI (e.g., 300) differs from hardware DPI (203), or when
+        // UserPrintTicket carries a conflicting default stock. Retry without
+        // forcing PageResolution, and against DefaultPrintTicket if needed.
+        var noResolutionTicket = TryCloneWithoutResolution(requestedTicket);
+        TryAddCandidate(queue.UserPrintTicket, noResolutionTicket);
+        if (queue.DefaultPrintTicket is not null)
+        {
+            TryAddCandidate(queue.DefaultPrintTicket, noResolutionTicket);
+        }
+
+        var fallbackBase = queue.UserPrintTicket ?? queue.DefaultPrintTicket ?? new PrintTicket();
+        TryAddCandidate(fallbackBase, new PrintTicket());
+
+        best = PrintTicketValidationPolicy.SelectBestCandidateIndex(candidates);
+        if (best >= 0 && results[best]?.ValidatedPrintTicket is { } chosen)
+        {
+            return chosen;
+        }
+
+        throw new InvalidOperationException("打印机驱动未能返回有效的打印票据（PrintTicket），请在“打印机设置”中检查驱动与纸张配置。");
+    }
+
+    private static PrintTicket TryCloneWithoutResolution(PrintTicket source)
+    {
+        try
+        {
+            var clone = source.Clone();
+            clone.PageResolution = null;
+            return clone;
+        }
+        catch
+        {
+            var copy = new PrintTicket();
+            if (source.PageMediaSize is { } media)
+            {
+                copy.PageMediaSize = media;
+            }
+            return copy;
+        }
+    }
+
+    private static bool EnsureEffectiveMediaSize(PrintTicket ticket, LabelTemplate template)
     {
         var media = ticket.PageMediaSize;
         if (media?.Width is not double effectiveWidthDip
@@ -1148,7 +1217,7 @@ public sealed class PrintService
             // after accepting the ticket. Keep the contract explicitly
             // unverified through PrintableAreaVerified instead of inventing a
             // size; the queue hash is still retained for later reconciliation.
-            return;
+            return false;
         }
 
         var expectedWidthMm = template.PrinterProfile.PhysicalWidthMm > 0
@@ -1157,13 +1226,11 @@ public sealed class PrintService
         var expectedHeightMm = template.PrinterProfile.PhysicalHeightMm > 0
             ? template.PrinterProfile.PhysicalHeightMm
             : template.HeightMm;
-        const double toleranceDip = 1.0;
-        if (!MediaDimensionContract.Matches(expectedWidthMm, expectedHeightMm, effectiveWidthDip, effectiveHeightDip, toleranceDip))
-        {
-            throw new InvalidOperationException(
-                $"The printer driver coerced media to {MmConverter.DipToMm(effectiveWidthDip):0.##} × {MmConverter.DipToMm(effectiveHeightDip):0.##} mm, "
-                + $"but the label requires {expectedWidthMm:0.##} × {expectedHeightMm:0.##} mm. Select a matching stock/profile before printing.");
-        }
+        return PrintTicketValidationPolicy.IsThermalMediaSizeCompatible(
+            expectedWidthMm,
+            expectedHeightMm,
+            effectiveWidthDip,
+            effectiveHeightDip);
     }
 
     private static string HashPrintTicket(PrintTicket? ticket)

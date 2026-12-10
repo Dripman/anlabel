@@ -18,7 +18,7 @@ public partial class ExcelSheetWindow : Window
         SelectedSheetName = SheetsList.SelectedItem?.ToString();
         if (string.IsNullOrWhiteSpace(SelectedSheetName))
         {
-            MessageBox.Show(this, "Please select a sheet.", "Excel import", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "请选择一个工作表。", "导入 Excel", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

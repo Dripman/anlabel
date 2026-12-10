@@ -47,6 +47,15 @@ public sealed class TextStylePickerCatalogTests
     [InlineData("Segoe UI")]
     [InlineData("Consolas")]
     [InlineData("Liberation Sans")]
+    [InlineData("微软雅黑")]
+    [InlineData("宋体")]
+    [InlineData("楷体")]
+    [InlineData("黑体")]
+    [InlineData("仿宋")]
+    [InlineData("等线")]
+    [InlineData("Microsoft YaHei")]
+    [InlineData("SimSun")]
+    [InlineData("KaiTi")]
     public void IsLicensedFamily_AcceptsDocumentedFamilies(string family)
     {
         Assert.True(TextStylePickerCatalog.IsLicensedFamily(family));

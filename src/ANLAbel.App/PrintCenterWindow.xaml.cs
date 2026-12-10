@@ -57,7 +57,7 @@ public partial class PrintCenterWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Print Center", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ex.Message, "打印中心", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -75,8 +75,8 @@ public partial class PrintCenterWindow : Window
         var filtered = PrintRecoveryCandidateFilter.Apply(_allCandidates, FilterTextBox.Text);
         JobsGrid.ItemsSource = filtered;
         FilterSummaryText.Text = _allCandidates.Count == filtered.Count
-            ? $"{filtered.Count} job(s)"
-            : $"{filtered.Count}/{_allCandidates.Count} match";
+            ? $"{filtered.Count} 个作业"
+            : $"匹配 {filtered.Count}/{_allCandidates.Count} 个";
 
         if (!string.IsNullOrWhiteSpace(selectedJobId))
         {
@@ -168,7 +168,7 @@ public partial class PrintCenterWindow : Window
 
         if (candidate.Action != PrintJobRecoveryAction.ReconcileQueue)
         {
-            ShowActionMessage("This job has no safe queue identity for reconciliation. Review or choose an explicit operator action.", MessageBoxImage.Warning);
+            ShowActionMessage("此作业没有可用于核对的安全队列标识。请复核或选择显式的操作员操作。", MessageBoxImage.Warning);
             return;
         }
 
@@ -224,8 +224,8 @@ public partial class PrintCenterWindow : Window
 
         var choice = MessageBox.Show(
             this,
-            $"Void {candidate.JobId} in the durable history? No printer command is sent and the event chain is retained.",
-            "Void print job",
+            $"确定要在持久化历史中作废 {candidate.JobId} 吗？不会向打印机发送任何命令，事件链将被保留。",
+            "作废打印作业",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
         if (choice != MessageBoxResult.Yes)
@@ -286,7 +286,7 @@ public partial class PrintCenterWindow : Window
         if (candidate.OperatorAction != ANLAbel.Core.Printing.PrintJobOperatorAction.ReprintRequested
             || candidate.Manifest is null)
         {
-            ShowActionMessage("Select a linked reprint request with a valid manifest before approving it.", MessageBoxImage.Warning);
+            ShowActionMessage("批准前请先选择一个包含有效清单的关联补打申请。", MessageBoxImage.Warning);
             return;
         }
 
@@ -318,13 +318,13 @@ public partial class PrintCenterWindow : Window
         if (candidate.OperatorAction != ANLAbel.Core.Printing.PrintJobOperatorAction.ReprintApproved
             || candidate.Manifest is null)
         {
-            ShowActionMessage("Only an approved linked child with a valid manifest can open the guarded preview.", MessageBoxImage.Warning);
+            ShowActionMessage("仅已批准且包含有效清单的关联子作业才能打开受保护的预览。", MessageBoxImage.Warning);
             return;
         }
 
         if (_openApprovedPreview is null)
         {
-            ShowActionMessage("The host window did not provide an approved-preview action.", MessageBoxImage.Warning);
+            ShowActionMessage("宿主窗口未提供已批准预览操作。", MessageBoxImage.Warning);
             return;
         }
 
@@ -346,8 +346,8 @@ public partial class PrintCenterWindow : Window
 
         var dialog = new SaveFileDialog
         {
-            Title = "Export redacted support evidence",
-            Filter = "Support evidence (*.json)|*.json",
+            Title = "导出脱敏支持凭据",
+            Filter = "支持凭据 (*.json)|*.json",
             FileName = $"anlabel-support-{SanitizeFileToken(candidate.JobId)}.json",
             AddExtension = true,
             DefaultExt = ".json",
@@ -366,12 +366,12 @@ public partial class PrintCenterWindow : Window
             await Task.Run(() => PrintSupportEvidenceContract.WriteJsonAsync(bundle, path))
                 .ConfigureAwait(true);
             ShowActionMessage(
-                $"Redacted support evidence written to:\n{path}\nFingerprint: {bundle.EvidenceFingerprint}\nPhysical completion is not claimed.",
+                $"脱敏支持凭据已写入：\n{path}\n指纹: {bundle.EvidenceFingerprint}\n注：此凭据不代表物理打印已完成。",
                 MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            ShowActionMessage($"Could not export support evidence: {ex.Message}", MessageBoxImage.Warning);
+            ShowActionMessage($"无法导出支持凭据: {ex.Message}", MessageBoxImage.Warning);
         }
         finally
         {
@@ -419,7 +419,7 @@ public partial class PrintCenterWindow : Window
         var candidate = SelectedCandidate;
         if (candidate is null)
         {
-            ShowActionMessage("Select a print job first.", MessageBoxImage.Information);
+            ShowActionMessage("请先选择一个打印作业。", MessageBoxImage.Information);
         }
 
         return candidate;
@@ -436,16 +436,16 @@ public partial class PrintCenterWindow : Window
         if (candidate is null)
         {
             DetailsText.Text = _viewModel.PrintRecoveryReport.RequiresRepair
-                ? $"Event log diagnostics:\n{string.Join(Environment.NewLine, _viewModel.PrintRecoveryReport.StoreDiagnostics)}"
-                : "Select a job to inspect its durable evidence.";
+                ? $"事件日志诊断信息：\n{string.Join(Environment.NewLine, _viewModel.PrintRecoveryReport.StoreDiagnostics)}"
+                : "选择一个作业以查看其持久化凭据。";
         }
         else
         {
             var manifest = candidate.Manifest;
             DetailsText.Text =
                 $"{candidate.JobId} · {candidate.State} · {candidate.Action}\n" +
-                $"Printer: {candidate.PrinterName} · Spool: {candidate.SpoolJobId?.ToString() ?? "none"} · Queue: {candidate.QueueState}\n" +
-                $"Manifest: {candidate.ManifestFingerprint} · Metadata valid: {manifest?.IsFingerprintValid == true}\n" +
+                $"打印机: {candidate.PrinterName} · 假脱机: {candidate.SpoolJobId?.ToString() ?? "无"} · 队列: {candidate.QueueState}\n" +
+                $"清单: {candidate.ManifestFingerprint} · 元数据有效: {manifest?.IsFingerprintValid == true}\n" +
                 candidate.Reason;
         }
 
@@ -499,6 +499,6 @@ public partial class PrintCenterWindow : Window
 
     private void ShowActionMessage(string message, MessageBoxImage image)
     {
-        MessageBox.Show(this, message, "Print Center", MessageBoxButton.OK, image);
+        MessageBox.Show(this, message, "打印中心", MessageBoxButton.OK, image);
     }
 }

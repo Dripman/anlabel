@@ -19,7 +19,7 @@ public sealed class AutomationConfigurationViewModel : INotifyPropertyChanged
     private string _targetTemplatePath = "";
     private string _queueName = "";
     private DocumentWorkflowPrintPolicyMode _printPolicyMode;
-    private string _status = "Save settings to create a local trigger definition. Saving does not start a watcher.";
+    private string _status = "保存设置以创建本地触发器定义。保存不会启动监听。";
 
     public AutomationConfigurationViewModel(FileDropTriggerConfigurationStore store)
     {
@@ -49,14 +49,14 @@ public sealed class AutomationConfigurationViewModel : INotifyPropertyChanged
             return false;
         }
         _store.Save(configuration);
-        Status = $"Local settings saved. Runner remains unarmed; configuration fingerprint {configuration.ConfigurationFingerprint[..12]}.";
+        Status = $"本地设置已保存。运行器仍未布防；配置指纹 {configuration.ConfigurationFingerprint[..12]}。";
         return true;
     }
 
     private void Load()
     {
         var snapshot = _store.Read(out var diagnostic);
-        if (diagnostic is not null) { Status = $"Saved configuration requires repair: {diagnostic}"; return; }
+        if (diagnostic is not null) { Status = $"已保存的配置需要修复: {diagnostic}"; return; }
         if (snapshot is null) return;
         TriggerId = snapshot.Configuration.TriggerId;
         Name = snapshot.Configuration.Name;
@@ -67,7 +67,7 @@ public sealed class AutomationConfigurationViewModel : INotifyPropertyChanged
         TargetTemplatePath = snapshot.Configuration.TargetTemplatePath;
         QueueName = snapshot.Configuration.QueueName;
         PrintPolicyMode = snapshot.Configuration.PrintPolicyMode;
-        Status = "Saved local settings loaded. Runner remains unarmed.";
+        Status = "已加载保存的本地设置。运行器仍未布防。";
     }
 
     private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)

@@ -43,7 +43,7 @@ public sealed class TemplateLibraryService
     public LabelTemplate Materialize(LibraryTemplateItem item)
     {
         return JsonSerializer.Deserialize<LabelTemplate>(item.Json, JsonOptions)
-               ?? throw new InvalidDataException("Template could not be read.");
+               ?? throw new InvalidDataException("无法读取模板文件。");
     }
 
     private static List<LibraryTemplateItem> LoadItems()
@@ -92,15 +92,15 @@ public sealed class TemplateLibraryService
         var has2D = t.Objects.Any(o => o.Type is ObjectType.QRCode or ObjectType.DataMatrix);
         return (hasBarcode, has2D) switch
         {
-            (true, true) => "Mã vạch + QR",
-            (true, false) => "Mã vạch",
-            (false, true) => "QR / 2D",
-            _ => "Chỉ chữ"
+            (true, true) => "条码 + 二维码",
+            (true, false) => "一维条码",
+            (false, true) => "二维码 / 2D",
+            _ => "纯文本"
         };
     }
 
     private static string DescribeGroup(string resourceName)
     {
-        return "Tem công nghiệp";
+        return "工业标准模板";
     }
 }

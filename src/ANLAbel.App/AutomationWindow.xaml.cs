@@ -32,39 +32,39 @@ public partial class AutomationWindow : Window
     private void Configure_Click(object sender, RoutedEventArgs e) { if (_configure()) _viewModel.Refresh(); }
     private void Start_Click(object sender, RoutedEventArgs e)
     {
-        if (_runner is { IsRunning: true }) { ReportLifecycle("Running", "Detect-only watcher is active; it cannot claim or dispatch."); return; }
+        if (_runner is { IsRunning: true }) { ReportLifecycle("运行中", "仅检测监听器处于活动状态；不会认领或调度打印。"); return; }
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ANLAbel");
         var configuration = new FileDropTriggerConfigurationStore(Path.Combine(root, "automation-trigger.json")).Read(out var diagnostic);
-        if (configuration is null) { ReportLifecycle(diagnostic is null ? "Stopped" : "Error", diagnostic is null ? "Configure a local trigger before starting." : $"Configuration requires repair: {diagnostic}"); return; }
-        if (!TryRecordLifecycle("Starting", "Validated local configuration; starting detect-only watcher.")) return;
+        if (configuration is null) { ReportLifecycle(diagnostic is null ? "已停止" : "错误", diagnostic is null ? "启动前请先配置本地触发器。" : $"配置需要修复: {diagnostic}"); return; }
+        if (!TryRecordLifecycle("启动中", "已验证本地配置；正在启动仅检测监听器。")) return;
         _runner?.Dispose();
-        _runner = new FileDropDetectionService(configuration.Configuration, new FileDropClaimLedger(Path.Combine(root, "automation-claims.jsonl")), message => Dispatcher.BeginInvoke(() => ReportLifecycle("Error", message)));
-        if (_runner.TryStart(out var error)) ReportLifecycle("Running", "Detect-only watcher is active; it cannot claim or dispatch.");
-        else { _runner.Dispose(); _runner = null; ReportLifecycle("Error", $"Watcher was not started: {error}"); }
+        _runner = new FileDropDetectionService(configuration.Configuration, new FileDropClaimLedger(Path.Combine(root, "automation-claims.jsonl")), message => Dispatcher.BeginInvoke(() => ReportLifecycle("错误", message)));
+        if (_runner.TryStart(out var error)) ReportLifecycle("运行中", "仅检测监听器处于活动状态；不会认领或调度打印。");
+        else { _runner.Dispose(); _runner = null; ReportLifecycle("错误", $"监听器未启动: {error}"); }
     }
-    private void Stop_Click(object sender, RoutedEventArgs e) { _runner?.Dispose(); _runner = null; ReportLifecycle("Stopped", "Detect-only watcher is not armed."); }
+    private void Stop_Click(object sender, RoutedEventArgs e) { _runner?.Dispose(); _runner = null; ReportLifecycle("已停止", "仅检测监听器未处于布防状态。"); }
     private void Claim_Click(object sender, RoutedEventArgs e)
     {
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ANLAbel");
         var result = new FileDropClaimReviewService(new FileDropClaimLedger(Path.Combine(root, "automation-claims.jsonl"))).ClaimDetected(out var message);
         _viewModel.Refresh();
-        ReportLifecycle(result > 0 ? "Claimed" : "Stopped", message);
+        ReportLifecycle(result > 0 ? "已认领" : "已停止", message);
     }
     private async void ValidateTemplate_Click(object sender, RoutedEventArgs e)
     {
         var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ANLAbel");
         var configuration = new FileDropTriggerConfigurationStore(Path.Combine(root, "automation-trigger.json")).Read(out var diagnostic);
-        if (configuration is null) { _viewModel.ReportLifecycle(diagnostic is null ? "Template policy cannot be validated: configure a target template first." : $"Template policy configuration requires repair: {diagnostic}"); return; }
+        if (configuration is null) { _viewModel.ReportLifecycle(diagnostic is null ? "无法验证模板策略：请先配置目标模板。" : $"模板策略配置需要修复: {diagnostic}"); return; }
         var result = await new AutomationTemplateBindingValidator().ValidateAsync(configuration.Configuration);
         _viewModel.ReportLifecycle(result.Allowed
-            ? $"Template binding valid: {result.Diagnostic} No manifest, queue or print was created."
-            : $"Template binding blocked: {result.Diagnostic}");
+            ? $"模板绑定有效: {result.Diagnostic} 未创建清单、队列或打印作业。"
+            : $"模板绑定受阻: {result.Diagnostic}");
     }
-    private void Close_Click(object sender, RoutedEventArgs e) { _runner?.Dispose(); _runner = null; TryRecordLifecycle("Stopped", "Detect-only watcher stopped because the console closed."); Close(); }
+    private void Close_Click(object sender, RoutedEventArgs e) { _runner?.Dispose(); _runner = null; TryRecordLifecycle("已停止", "控制台关闭，仅检测监听器已停止。"); Close(); }
     private bool TryRecordLifecycle(string state, string detail)
     {
         if (_lifecycleStore.TryAppend(state, detail, out _, out var error)) { _viewModel.ReportLifecycle($"{state} — {detail}"); return true; }
-        _viewModel.ReportLifecycle($"Error — lifecycle journal requires repair: {error}");
+        _viewModel.ReportLifecycle($"错误 — 生命周期日志需要修复: {error}");
         return false;
     }
     private void ReportLifecycle(string state, string detail) => TryRecordLifecycle(state, detail);

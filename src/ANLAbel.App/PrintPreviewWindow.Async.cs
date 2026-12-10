@@ -59,7 +59,7 @@ public partial class PrintPreviewWindow
 
     private async Task RefreshPreviewAsync(bool rebuildTrackingRows)
     {
-        var description = rebuildTrackingRows ? "Preparing preview" : "Checking selected labels";
+        var description = rebuildTrackingRows ? "正在准备预览" : "正在校验已选标签";
         var operation = BeginPreviewOperation(description);
         var keepStatus = false;
         try
@@ -155,7 +155,7 @@ public partial class PrintPreviewWindow
             if (IsCurrentPreviewOperation(operation))
             {
                 keepStatus = true;
-                _previewProgressText = "Preview update canceled.";
+                _previewProgressText = "已取消预览更新。";
                 OnPropertyChanged();
             }
         }
@@ -164,7 +164,7 @@ public partial class PrintPreviewWindow
             if (IsCurrentPreviewOperation(operation))
             {
                 keepStatus = true;
-                _previewProgressText = $"Preview update failed: {ex.Message}";
+                _previewProgressText = $"预览更新失败: {ex.Message}";
                 OnPropertyChanged();
                 System.Diagnostics.Debug.WriteLine($"Preview refresh error: {ex}");
             }
@@ -192,18 +192,19 @@ public partial class PrintPreviewWindow
                 designPlan,
                 new PrintPreflightIssue(
                     0,
-                    "Printer contract",
-                    "Output",
-                    "No printer queue is selected. The page below is design-only; choose a verified industrial queue before printing."));
+                    "打印机契约",
+                    "输出",
+                    "未选择打印机队列。下方页面仅作设计预览；打印前请选择已验证的工业标签打印机队列。"));
         }
 
         try
         {
-            // Printer APIs can block while a driver responds. Keep that work
-            // off the dispatcher so large-label preview refreshes remain
-            // cancelable and the window stays responsive.
-            var effectivePlan = await Task.Run(
-                () => _printService.CreateEffectivePlan(_template, _selectedPrinterName),
+            // Printer APIs can block while a driver responds and WPF PrintDialog
+            // requires an STA thread. Use CreateEffectivePlanAsync so it runs on
+            // a dedicated STA thread without crashing thermal printer drivers.
+            var effectivePlan = await _printService.CreateEffectivePlanAsync(
+                _template,
+                _selectedPrinterName,
                 cancellationToken);
             return new PreviewPlanResolution(effectivePlan, null);
         }
@@ -217,9 +218,9 @@ public partial class PrintPreviewWindow
                 designPlan,
                 new PrintPreflightIssue(
                     0,
-                    "Printer contract",
-                    "Output",
-                    $"The selected queue could not be validated. Preview is design-only until the driver contract succeeds: {ex.Message}"));
+                    "打印机契约",
+                    "输出",
+                    $"所选打印机队列验证失败，当前仅显示设计预览：{ex.Message}"));
         }
     }
 
@@ -263,8 +264,14 @@ public partial class PrintPreviewWindow
 
     private CancellationTokenSource BeginPreviewOperation(string description)
     {
-        _previewOperationCts?.Cancel();
-        _previewOperationCts?.Dispose();
+        try
+        {
+            _previewOperationCts?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
         var operation = new CancellationTokenSource();
         _previewOperationCts = operation;
         _isRefreshing = true;
@@ -282,30 +289,42 @@ public partial class PrintPreviewWindow
 
     private void EndPreviewOperation(CancellationTokenSource operation, bool keepStatus)
     {
-        if (!ReferenceEquals(_previewOperationCts, operation))
+        if (ReferenceEquals(_previewOperationCts, operation))
         {
-            return;
+            _previewOperationCts = null;
+            _isRefreshing = false;
+            _isPreviewBusy = false;
+            _previewProgressPercent = keepStatus ? _previewProgressPercent : 0;
+            if (!keepStatus)
+            {
+                _previewProgressText = string.Empty;
+            }
+
+            OnPropertyChanged();
         }
 
-        _previewOperationCts = null;
-        _isRefreshing = false;
-        _isPreviewBusy = false;
-        _previewProgressPercent = keepStatus ? _previewProgressPercent : 0;
-        if (!keepStatus)
+        try
         {
-            _previewProgressText = string.Empty;
+            operation.Dispose();
         }
-
-        operation.Dispose();
-        OnPropertyChanged();
+        catch (ObjectDisposedException)
+        {
+        }
     }
 
     private void CancelPreviewOperation()
     {
-        _previewOperationCts?.Cancel();
+        try
+        {
+            _previewOperationCts?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+
         if (_isPreviewBusy)
         {
-            _previewProgressText = "Canceling...";
+            _previewProgressText = "正在取消...";
             OnPropertyChanged();
         }
     }

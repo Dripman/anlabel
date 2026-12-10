@@ -423,7 +423,7 @@ public sealed class PrintPreflightValidator
             rowIndex + 1,
             item.Name,
             item.Type.ToString(),
-            $"Font '{observation.RequestedFamily}' has no glyph(s) for {observation.MissingGlyphSummary}. Install a family covering this data or choose an approved font before production printing."));
+            $"字体“{observation.RequestedFamily}”及系统中文回退字体均缺少字符 {observation.MissingGlyphSummary}。请更换包含该字符的字体后再打印。"));
     }
 
     private static void ValidateTextWithinLabel(LabelTemplate template, LabelObject item, string data, int rowIndex, List<PrintPreflightIssue> issues)
@@ -840,15 +840,15 @@ public sealed record PrintPreflightResult(IReadOnlyList<PrintPreflightIssue> Iss
     {
         if (IsSuccess)
         {
-            return "Print preflight passed.";
+            return "打印预检通过。";
         }
 
         var lines = Issues.Take(maxIssues).Select(issue => $"- {issue.Summary}").ToList();
         if (Issues.Count > maxIssues)
         {
-            lines.Add($"- ...and {Issues.Count - maxIssues} more issue(s).");
+            lines.Add($"- ……另有 {Issues.Count - maxIssues} 个问题。");
         }
 
-        return $"Print blocked because label content is not safe to print:{Environment.NewLine}{string.Join(Environment.NewLine, lines)}";
+        return $"标签内容存在以下问题，暂无法安全打印：{Environment.NewLine}{string.Join(Environment.NewLine, lines)}";
     }
 }

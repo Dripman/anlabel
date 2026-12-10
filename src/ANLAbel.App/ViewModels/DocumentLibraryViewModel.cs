@@ -11,7 +11,7 @@ public sealed class LocalDocumentItem
     public required string RelativePath { get; init; }
     public long SizeBytes { get; init; }
     public DateTime LastWriteLocal { get; init; }
-    public string Validation { get; init; } = "Not opened";
+    public string Validation { get; init; } = "未打开";
 }
 
 /// <summary>Filesystem-first P3 browse projection. It never creates folders or opens files.</summary>
@@ -19,7 +19,7 @@ public sealed class DocumentLibraryViewModel : INotifyPropertyChanged
 {
     private readonly Func<string> _rootProvider;
     private readonly List<LocalDocumentItem> _all = [];
-    private string _rootStatus = "Not scanned";
+    private string _rootStatus = "尚未扫描";
     private string _searchText = string.Empty;
     private LocalDocumentItem? _selected;
     public DocumentLibraryViewModel(Func<string> rootProvider) => _rootProvider = rootProvider;
@@ -34,15 +34,15 @@ public sealed class DocumentLibraryViewModel : INotifyPropertyChanged
         RootPath = _rootProvider(); _all.Clear();
         try
         {
-            if (string.IsNullOrWhiteSpace(RootPath) || !Directory.Exists(RootPath)) { RootStatus = "Local library root is not configured or unavailable. No fallback path was used."; ApplyFilter(); return; }
+            if (string.IsNullOrWhiteSpace(RootPath) || !Directory.Exists(RootPath)) { RootStatus = "本地文档库根目录未配置或不可用，未使用回退路径。"; ApplyFilter(); return; }
             foreach (var path in Directory.EnumerateFiles(RootPath, "*.*", SearchOption.TopDirectoryOnly).Where(path => Path.GetExtension(path).Equals(".anlabel", StringComparison.OrdinalIgnoreCase) || Path.GetExtension(path).Equals(".json", StringComparison.OrdinalIgnoreCase)))
             {
                 token.ThrowIfCancellationRequested(); var info = new FileInfo(path);
-                _all.Add(new LocalDocumentItem { FullPath = path, RelativePath = Path.GetRelativePath(RootPath, path), SizeBytes = info.Length, LastWriteLocal = info.LastWriteTime, Validation = "Local file; validation occurs on explicit open." });
+                _all.Add(new LocalDocumentItem { FullPath = path, RelativePath = Path.GetRelativePath(RootPath, path), SizeBytes = info.Length, LastWriteLocal = info.LastWriteTime, Validation = "本地文件；将在显式打开时进行校验。" });
             }
-            RootStatus = _all.Count == 0 ? "Local root is available; no supported template files were found." : $"{_all.Count} local document(s) found. Built-in templates remain in the existing Template Library.";
+            RootStatus = _all.Count == 0 ? "本地根目录可用，但未找到受支持的模板文件。" : $"已发现 {_all.Count} 个本地文档。内置模板仍在“模板库”中。";
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { RootStatus = $"Local library root could not be enumerated: {ex.Message}"; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { RootStatus = $"无法枚举本地文档库根目录: {ex.Message}"; }
         ApplyFilter();
     }, token);
     private void ApplyFilter() { var selected = SelectedItem?.FullPath; var q = SearchText.Trim(); Items.Clear(); foreach (var item in _all.Where(item => string.IsNullOrWhiteSpace(q) || item.RelativePath.Contains(q, StringComparison.OrdinalIgnoreCase))) Items.Add(item); SelectedItem = Items.FirstOrDefault(item => item.FullPath == selected) ?? Items.FirstOrDefault(); }

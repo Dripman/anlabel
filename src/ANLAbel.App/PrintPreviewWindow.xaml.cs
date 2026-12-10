@@ -56,7 +56,7 @@ public partial class PrintPreviewWindow : Window
     private readonly FileSourceIdentity? _excelKnownSourceIdentity;
     private IReadOnlyDictionary<string, string>?[] _allRowsCache = Array.Empty<IReadOnlyDictionary<string, string>?>();
     private readonly DispatcherTimer _filterDebounceTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
-    private const string AllColumnsFilterOption = "(All columns)";
+    private const string AllColumnsFilterOption = "(全部列)";
     private const int PreviewCacheCapacity = 8;
     private readonly Dictionary<int, PreviewRasterResult> _previewImageCache = new();
     private readonly LinkedList<int> _previewImageLru = new();
@@ -120,7 +120,12 @@ public partial class PrintPreviewWindow : Window
             RefreshPreviewPagesOnly();
         };
         Closed += (_, _) => CancelPreviewOperation();
+        Loaded += OnFirstLoaded;
+    }
 
+    private void OnFirstLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnFirstLoaded;
         try
         {
             RefreshPreview();
@@ -131,16 +136,16 @@ public partial class PrintPreviewWindow : Window
         }
     }
 
-    public string PreviewTitle => $"Print Preview - {_template.Name}";
+    public string PreviewTitle => $"打印预览 - {_template.Name}";
     public LabelTemplate LabelTemplate => _template;
     public IReadOnlyList<PrintMethodOption> PrintMethodOptions { get; } = new[]
     {
-        new PrintMethodOption(PrintMethod.ApplicationGraphic, "Application graphic (Designer parity)"),
-        new PrintMethodOption(PrintMethod.PrinterNative, "Printer native (Thermal commands)")
+        new PrintMethodOption(PrintMethod.ApplicationGraphic, "应用程序图形（与设计器一致）"),
+        new PrintMethodOption(PrintMethod.PrinterNative, "打印机原生指令（热敏指令）")
     };
     public List<PrintPreviewPageViewModel> Pages { get; } = new();
     public PrintPreviewPageViewModel? CurrentPage => Pages.Count == 0 ? null : Pages[Math.Max(0, Math.Min(Pages.Count - 1, _currentPageIndex))];
-    public string PrinterName => string.IsNullOrWhiteSpace(_selectedPrinterName) ? "(no printer selected)" : _selectedPrinterName;
+    public string PrinterName => string.IsNullOrWhiteSpace(_selectedPrinterName) ? "(未选择打印机)" : _selectedPrinterName;
     public string LabelSizeText
     {
         get
@@ -149,7 +154,7 @@ public partial class PrintPreviewWindow : Window
             var dpi = plan is { DpiX: > 0, DpiY: > 0 }
                 ? $"{plan.DpiX}×{plan.DpiY}"
                 : $"{_template.PrinterProfile.Dpi}";
-            return $"Label: {(plan?.LabelWidthMm ?? _template.WidthMm):0.##} × {(plan?.LabelHeightMm ?? _template.HeightMm):0.##} mm | DPI: {dpi}";
+            return $"标签: {(plan?.LabelWidthMm ?? _template.WidthMm):0.##} × {(plan?.LabelHeightMm ?? _template.HeightMm):0.##} mm | DPI: {dpi}";
         }
     }
 
@@ -168,29 +173,29 @@ public partial class PrintPreviewWindow : Window
             var parts = new List<string>
             {
                 plan is null
-                    ? $"Plan: {profile.Dpi} DPI (design-only)"
-                    : $"Plan: {plan.DpiX}×{plan.DpiY} DPI{(plan.OutputContractTicketVerified ? string.Empty : " (design-only)")}",
-                $"offset {profile.OffsetXMm:0.##}/{profile.OffsetYMm:0.##} mm"
+                    ? $"计划: {profile.Dpi} DPI（仅设计）"
+                    : $"计划: {plan.DpiX}×{plan.DpiY} DPI{(plan.OutputContractTicketVerified ? string.Empty : "（仅设计）")}",
+                $"偏移 {profile.OffsetXMm:0.##}/{profile.OffsetYMm:0.##} mm"
             };
-            parts.Add(plan?.PrintableAreaVerified == true ? "imageable area verified" : "imageable area unverified");
+            parts.Add(plan?.PrintableAreaVerified == true ? "可打印区域已验证" : "可打印区域未验证");
             if (profile.Rotated180)
             {
-                parts.Add("rotated 180°");
+                parts.Add("旋转 180°");
             }
             if (_template.MarginMm > 0)
             {
-                parts.Add($"margin {_template.MarginMm:0.##} mm");
+                parts.Add($"边距 {_template.MarginMm:0.##} mm");
             }
             return string.Join(" · ", parts);
         }
     }
-    public string PageCountText => $"Labels/pages: {Pages.Count}";
+    public string PageCountText => $"标签/页数: {Pages.Count}";
     public string PageInput
     {
         get => _pageInput;
         set => _pageInput = value;
     }
-    public string PageStatusText => Pages.Count == 0 ? "No labels" : $"Label {_currentPageIndex + 1} of {Pages.Count}";
+    public string PageStatusText => Pages.Count == 0 ? "无标签" : $"第 {_currentPageIndex + 1} / {Pages.Count} 张";
     public string CurrentRowSummary => CreateRowSummary(_previewRows.ElementAtOrDefault(_currentPageIndex));
     public string SelectedRowsText
     {
@@ -199,17 +204,17 @@ public partial class PrintPreviewWindow : Window
             var selectedCount = _trackingRows.Count(r => r.IsSelected);
             var totalCount = _trackingRows.Count;
             var totalCopies = _trackingRows.Where(r => r.IsSelected).Sum(r => r.Copies);
-            return $"{selectedCount}/{totalCount} selected ({totalCopies} labels)";
+            return $"已选 {selectedCount}/{totalCount} 行（共 {totalCopies} 张标签）";
         }
     }
     public bool HasPreflightIssues => !_preflightResult.IsSuccess;
     public IReadOnlyList<PrintPreflightIssue> PreflightIssues => _preflightResult.Issues.Take(8).ToArray();
     public string PreflightStatusText => _preflightResult.IsSuccess
-        ? "Preflight passed. Content is ready to print."
+        ? "预检通过，内容已准备好打印。"
         : _preflightResult.ToUserMessage(3);
     public string PreflightIssuesSummary => _preflightResult.Issues.Count <= 8
-        ? $"{_preflightResult.Issues.Count} issue(s) found."
-        : $"Showing first 8 of {_preflightResult.Issues.Count} issue(s).";
+        ? $"共发现 {_preflightResult.Issues.Count} 个问题。"
+        : $"显示前 8 个问题（共 {_preflightResult.Issues.Count} 个）。";
     public bool IsPreviewBusy => _isPreviewBusy;
     public bool CanCancelPreview => _isPreviewBusy;
     public int PreviewProgressPercent => _previewProgressPercent;
@@ -231,7 +236,7 @@ public partial class PrintPreviewWindow : Window
         var printers = _printerDiscoveryService.GetInstalledPrinters();
         if (printers.Count == 0)
         {
-            MessageBox.Show(this, "No Windows printers were found.", "Printer setup", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "未检测到任何 Windows 打印机。", "打印机设置", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -295,7 +300,7 @@ public partial class PrintPreviewWindow : Window
             var selected = GetSelectedRowsWithSource();
             if (selected.Length == 0)
             {
-                MessageBox.Show(this, "No rows selected for printing. Use checkboxes to select rows.", "Print", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "未选择任何要打印的行，请使用复选框勾选数据行。", "打印", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -313,8 +318,8 @@ public partial class PrintPreviewWindow : Window
             {
                 MessageBox.Show(
                     this,
-                    $"Print preparation stopped because the selected printer contract could not be validated.\n\n{ex.Message}",
-                    "Printer contract unavailable",
+                    $"打印准备已停止，因为无法验证所选打印机的输出契约。\n\n{ex.Message}",
+                    "打印机契约不可用",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
                 return;
@@ -336,8 +341,8 @@ public partial class PrintPreviewWindow : Window
             {
                 var choice = MessageBox.Show(
                     this,
-                    $"{alreadyPrintedRows.Length} selected row(s) were already printed earlier in this session (Row {string.Join(", ", alreadyPrintedRows)}).\n\nPrinting again may create duplicate labels. Continue?",
-                    "Rows already printed this session",
+                    $"所选的 {alreadyPrintedRows.Length} 行在本次会话中已打印过（第 {string.Join(", ", alreadyPrintedRows)} 行）。\n\n再次打印可能会产生重复标签，是否继续？",
+                    "本会话已打印过这些行",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
                 if (choice != MessageBoxResult.Yes)
@@ -347,7 +352,7 @@ public partial class PrintPreviewWindow : Window
             }
 
             var rows = selected.Select(entry => entry.Row).ToArray();
-            var preflight = await ValidateRowsForUiAsync(rows, "Checking selected labels", effectivePlan);
+            var preflight = await ValidateRowsForUiAsync(rows, "正在检查所选标签", effectivePlan);
             var skippedSourceRows = Array.Empty<int>();
             if (!preflight.IsSuccess)
             {
@@ -368,15 +373,15 @@ public partial class PrintPreviewWindow : Window
                     // bad — nothing safe to print, block the whole job as before.
                     _preflightResult = preflight;
                     OnPropertyChanged();
-                    MessageBox.Show(this, preflight.ToUserMessage(), "Print blocked", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, preflight.ToUserMessage(), "打印受阻", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
                 var remainingCount = totalSelectedRows - badSourceRows.Length;
                 var choice = MessageBox.Show(
                     this,
-                    $"{badSourceRows.Length} row(s) have preflight issues and will be skipped:\nRow {string.Join(", ", badSourceRows)}\n\n{preflight.ToUserMessage(5)}\n\nPrint the remaining {remainingCount} row(s) instead?",
-                    "Some rows blocked",
+                    $"有 {badSourceRows.Length} 行存在预检问题将被跳过：\n第 {string.Join(", ", badSourceRows)} 行\n\n{preflight.ToUserMessage(5)}\n\n是否改为打印其余 {remainingCount} 行？",
+                    "部分行受阻",
                     MessageBoxButton.YesNoCancel,
                     MessageBoxImage.Warning);
                 if (choice != MessageBoxResult.Yes)
@@ -395,16 +400,16 @@ public partial class PrintPreviewWindow : Window
                 rows = selected.Select(entry => entry.Row).ToArray();
                 if (rows.Length == 0)
                 {
-                    MessageBox.Show(this, "No rows left to print after skipping the blocked ones.", "Print", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(this, "跳过受阻行后没有可打印的数据行。", "打印", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
-                preflight = await ValidateRowsForUiAsync(rows, "Re-checking remaining labels", effectivePlan);
+                preflight = await ValidateRowsForUiAsync(rows, "正在重新检查其余标签", effectivePlan);
                 if (!preflight.IsSuccess)
                 {
                     _preflightResult = preflight;
                     OnPropertyChanged();
-                    MessageBox.Show(this, preflight.ToUserMessage(), "Print blocked", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(this, preflight.ToUserMessage(), "打印受阻", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
             }
@@ -455,8 +460,8 @@ public partial class PrintPreviewWindow : Window
                 {
                     MessageBox.Show(
                         this,
-                        "Reprint blocked: the selected template, printer, DPI or data no longer matches the approved manifest.",
-                        "Manifest mismatch",
+                        "补打受阻：所选模板、打印机、DPI 或数据已与已批准的清单不匹配。",
+                        "清单不匹配",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
                     return;
@@ -561,7 +566,7 @@ public partial class PrintPreviewWindow : Window
             LogPrintOperation(rows.Length, printResult, spoolStatus, printJobId);
             if (!printResult.IsAccepted)
             {
-                MessageBox.Show(this, printResult.UserFacingStatus, "Print not completed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, printResult.UserFacingStatus, "打印未完成", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -580,7 +585,7 @@ public partial class PrintPreviewWindow : Window
             var statusText = printResult.UserFacingStatus;
             if (spoolStatus is not null)
             {
-                statusText += $"\nQueue status: {spoolStatus.UserFacingStatus}";
+                statusText += $"\n队列状态: {spoolStatus.UserFacingStatus}";
             }
 
             await WritePrintHistoryAsync(rows, statusText);
@@ -588,13 +593,13 @@ public partial class PrintPreviewWindow : Window
             // Đợt 4 item 10 — batch report so the user knows exactly what happened,
             // not just "a print job was sent".
             var printedRowCount = selected.Select(entry => entry.SourceRowNumber).Distinct().Count();
-            var summary = $"Submitted {rows.Length} label(s) from {printedRowCount} row(s) to {printResult.PrinterName}.\n\n{statusText}";
+            var summary = $"已向 {printResult.PrinterName} 提交来自 {printedRowCount} 行数据的 {rows.Length} 张标签。\n\n{statusText}";
             if (skippedSourceRows.Length > 0)
             {
-                summary += $"\nSkipped {skippedSourceRows.Length} row(s) with preflight issues: Row {string.Join(", ", skippedSourceRows)}.";
+                summary += $"\n已跳过 {skippedSourceRows.Length} 个存在预检问题的行: 第 {string.Join(", ", skippedSourceRows)} 行。";
             }
-            summary += $"\n\nHistory: {_printLogService.LogFilePath}";
-            MessageBox.Show(this, summary, "Print submitted", MessageBoxButton.OK, MessageBoxImage.Information);
+            summary += $"\n\n历史记录: {_printLogService.LogFilePath}";
+            MessageBox.Show(this, summary, "打印已提交", MessageBoxButton.OK, MessageBoxImage.Information);
             OnPropertyChanged();
         }
         catch (OperationCanceledException)
@@ -618,7 +623,7 @@ public partial class PrintPreviewWindow : Window
                 }
             }
 
-            _previewProgressText = "Print preflight canceled.";
+            _previewProgressText = "已取消打印预检。";
             OnPropertyChanged();
         }
         catch (Exception ex)
@@ -642,7 +647,7 @@ public partial class PrintPreviewWindow : Window
             }
 
             LogPrintOperation(0, new PrintJobResult(PrintJobOutcome.Failed, _selectedPrinterName, $"{_template.Name} preview print", 0, ex.Message, ManifestFingerprint: manifest?.Fingerprint ?? string.Empty, Manifest: manifest), jobId: printJobId);
-            MessageBox.Show(this, ex.Message, "Print failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "打印失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -768,8 +773,8 @@ public partial class PrintPreviewWindow : Window
 
         MessageBox.Show(
             this,
-            "The linked Excel file has changed since this preview was opened. Print preparation is blocked because the displayed rows may be outdated.\n\nClose this window, click Update Excel, then open Print Preview again.",
-            "Excel data changed",
+            "自打开此预览以来，关联的 Excel 文件已发生更改。由于当前显示的数据行可能已过期，打印准备已被阻止。\n\n请关闭此窗口，点击“更新 Excel”，然后重新打开打印预览。",
+            "Excel 数据已变更",
             MessageBoxButton.OK,
             MessageBoxImage.Warning);
         return true;
@@ -835,13 +840,13 @@ public partial class PrintPreviewWindow : Window
             var result = await _printService.PrintCalibrationWithResultAsync(_template);
             if (!result.IsAccepted)
             {
-                MessageBox.Show(this, result.UserFacingStatus, "Calibration not completed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, result.UserFacingStatus, "校准打印未完成", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             OnPropertyChanged();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Calibration print failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "校准打印失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1058,8 +1063,8 @@ public partial class PrintPreviewWindow : Window
         TrackingList.ItemsSource = visible;
         FilterMatchCountText.Visibility = Visibility.Visible;
         FilterMatchCountText.Text = visible.Count == 0
-            ? $"No rows match \"{filterText}\""
-            : $"{visible.Count} of {_trackingRows.Count} row(s) match — selected for printing";
+            ? $"没有匹配“{filterText}”的行"
+            : $"共 {_trackingRows.Count} 行中匹配 {visible.Count} 行 — 已勾选用于打印";
     }
 
     private static bool RowMatchesFilter(IReadOnlyDictionary<string, string>? row, string? column, string filterText)
@@ -1200,7 +1205,7 @@ public partial class PrintPreviewWindow : Window
             return;
         }
 
-        var operation = BeginPreviewOperation("Rendering label preview");
+        var operation = BeginPreviewOperation("正在渲染标签预览");
         _ = RenderCurrentPreviewImageAsync(operation);
     }
 
@@ -1213,7 +1218,7 @@ public partial class PrintPreviewWindow : Window
             if (IsCurrentPreviewOperation(operation))
             {
                 _previewProgressPercent = 100;
-                _previewProgressText = "Preview ready.";
+                _previewProgressText = "预览已就绪。";
                 OnPropertyChanged();
             }
         }
@@ -1222,7 +1227,7 @@ public partial class PrintPreviewWindow : Window
             if (IsCurrentPreviewOperation(operation))
             {
                 keepStatus = true;
-                _previewProgressText = "Preview render canceled.";
+                _previewProgressText = "已取消预览渲染。";
                 OnPropertyChanged();
             }
         }
@@ -1231,7 +1236,7 @@ public partial class PrintPreviewWindow : Window
             if (IsCurrentPreviewOperation(operation))
             {
                 keepStatus = true;
-                _previewProgressText = $"Preview render failed: {ex.Message}";
+                _previewProgressText = $"预览渲染失败: {ex.Message}";
                 OnPropertyChanged();
             }
         }
@@ -1446,7 +1451,7 @@ public partial class PrintPreviewWindow : Window
     {
         if (row is null || row.Count == 0)
         {
-            return "No Excel row selected";
+            return "未选择 Excel 行";
         }
 
         var partNo = GetRowValue(row, "PartNo", "Part No", "PN", "MaHang", "Ma Hang", "Mã hàng");
@@ -1563,8 +1568,8 @@ public partial class PrintPreviewWindow : Window
         {
             MessageBox.Show(
                 this,
-                $"Print job was sent, but print history could not be saved.\n\n{ex.Message}",
-                "Print history not saved",
+                $"打印作业已发送，但无法保存打印历史记录。\n\n{ex.Message}",
+                "打印历史未保存",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }

@@ -1,7 +1,7 @@
 <Window x:Class="ANLAbel.App.DataSourceCleanupWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Clean Up Orphaned Data Sources"
+        Title="清理无效数据源"
         Height="440" Width="560"
         MinHeight="320" MinWidth="440"
         WindowStartupLocation="CenterOwner"
@@ -14,16 +14,16 @@
     <DockPanel LastChildFill="True">
         <Border DockPanel.Dock="Top" Background="{DynamicResource AppPrimaryBrush}" Padding="20,16">
             <StackPanel>
-                <TextBlock Text="Dọn nguồn dữ liệu không còn dùng" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="清理失效数据源" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
                 <TextBlock TextWrapping="Wrap" Foreground="#DBEAFE" Margin="0,4,0,0"
-                           Text="Các nguồn này trỏ tới tệp Excel không còn tồn tại và không được dùng trong 30 ngày qua. Chọn những nguồn cần xoá."/>
+                           Text="以下数据源指向已不存在的 Excel 文件，且过去 30 天内未被使用。请勾选需要移除的项目。"/>
             </StackPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="12">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Remove Selected" Padding="8,4" Click="RemoveSelected_Click" Margin="0,0,8,0" Foreground="#B91C1C"/>
-                <Button Content="Close" Width="96" Height="30" IsCancel="True" Click="Close_Click"/>
+                <Button Content="移除所选" Padding="8,4" Click="RemoveSelected_Click" Margin="0,0,8,0" Foreground="#B91C1C"/>
+                <Button Content="关闭" Width="96" Height="30" IsCancel="True" Click="Close_Click"/>
             </StackPanel>
         </Border>
 

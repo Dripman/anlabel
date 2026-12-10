@@ -48,17 +48,17 @@ public partial class TemplateLibraryWindow : Window
 
     private void BuildFilters()
     {
-        AddFilterItem($"🗂  Tất cả  ({_all.Count})", _ => true);
+        AddFilterItem($"🗂  全部  ({_all.Count})", _ => true);
 
-        AddSectionHeader("⭐ Mẫu của bạn");
-        AddSectionHeader("🏭 Tem tiêu chuẩn");
-        const string stdGroup = "Tem công nghiệp";
+        AddSectionHeader("⭐ 我的模板");
+        AddSectionHeader("🏭 标准标签");
+        const string stdGroup = "工业标准模板";
         var stdCount = _all.Count(i => i.Group == stdGroup);
         if (stdCount > 0)
-            AddFilterItem($"📂  Công nghiệp  ({stdCount})", i => i.Group == stdGroup);
+            AddFilterItem($"📂  工业标签  ({stdCount})", i => i.Group == stdGroup);
 
-        AddSectionHeader("Theo loại");
-        foreach (var ty in new[] { "Chỉ chữ", "Mã vạch", "QR / 2D", "Mã vạch + QR" })
+        AddSectionHeader("按类型");
+        foreach (var ty in new[] { "纯文本", "一维条码", "二维码 / 2D", "条码 + 二维码" })
         {
             var count = _all.Count(i => i.TypeText == ty);
             if (count > 0)
@@ -96,7 +96,7 @@ public partial class TemplateLibraryWindow : Window
 
         var shown = _all.Where(def.Match).ToList();
         GalleryItems.ItemsSource = shown;
-        CountText.Text = $"{shown.Count} mẫu";
+        CountText.Text = $"{shown.Count} 个模板";
         ClearSelection();
     }
 

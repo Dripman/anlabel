@@ -1,7 +1,7 @@
 <Window x:Class="ANLAbel.App.PrintCenterWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ANLAbel - Print Center"
+        Title="ANLAbel - 打印中心"
         Width="1180"
         Height="720"
         MinWidth="900"
@@ -20,32 +20,32 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,12">
             <Button x:Name="RefreshButton"
                     DockPanel.Dock="Right"
-                    Content="Refresh"
+                    Content="刷新"
                     Padding="16,7"
-                    AutomationProperties.Name="Refresh print recovery"
+                    AutomationProperties.Name="刷新打印恢复状态"
                     Click="RefreshButton_Click"/>
             <StackPanel>
-                <TextBlock Text="Print Center / Recovery"
+                <TextBlock Text="打印中心 / 恢复"
                            FontSize="20"
                            FontWeight="SemiBold"
                            Foreground="#0F172A"/>
-                <TextBlock Text="Queue evidence and reprint decisions are recorded; no action retries automatically."
+                <TextBlock Text="系统会记录队列凭据与补打决策，所有操作均不会自动重试。"
                            Margin="0,4,0,0"
                            Foreground="#475569"/>
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                    <TextBlock Text="Scan or search job:" VerticalAlignment="Center" Foreground="#334155"/>
+                    <TextBlock Text="扫描或搜索作业：" VerticalAlignment="Center" Foreground="#334155"/>
                     <TextBox x:Name="FilterTextBox"
                              Width="300"
                              Margin="8,0,0,0"
                              Padding="7,4"
-                             ToolTip="Scan a job ID, or search printer, spool, queue, or manifest"
-                             AutomationProperties.Name="Scan or search print job"
+                             ToolTip="扫描作业 ID，或搜索打印机、假脱机、队列或清单"
+                             AutomationProperties.Name="扫描或搜索打印作业"
                              TextChanged="FilterTextBox_TextChanged"/>
                     <TextBlock x:Name="FilterSummaryText"
                                Margin="10,0,0,0"
                                VerticalAlignment="Center"
                                Foreground="#64748B"
-                               Text="0 jobs"/>
+                               Text="0 个作业"/>
                 </StackPanel>
             </StackPanel>
         </DockPanel>
@@ -64,14 +64,14 @@
                   BorderBrush="#CBD5E1"
                   BorderThickness="1">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Job" Binding="{Binding JobId}" Width="210"/>
-                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="115"/>
-                <DataGridTextColumn Header="Action" Binding="{Binding OperatorAction}" Width="135"/>
-                <DataGridTextColumn Header="Printer" Binding="{Binding PrinterName}" Width="150"/>
-                <DataGridTextColumn Header="Spool" Binding="{Binding SpoolJobId}" Width="70"/>
-                <DataGridTextColumn Header="Queue" Binding="{Binding QueueState}" Width="105"/>
-                <DataGridTextColumn Header="Manifest" Binding="{Binding ManifestFingerprint}" Width="220"/>
-                <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*"/>
+                <DataGridTextColumn Header="作业" Binding="{Binding JobId}" Width="210"/>
+                <DataGridTextColumn Header="状态" Binding="{Binding State}" Width="115"/>
+                <DataGridTextColumn Header="操作" Binding="{Binding OperatorAction}" Width="135"/>
+                <DataGridTextColumn Header="打印机" Binding="{Binding PrinterName}" Width="150"/>
+                <DataGridTextColumn Header="假脱机" Binding="{Binding SpoolJobId}" Width="70"/>
+                <DataGridTextColumn Header="队列" Binding="{Binding QueueState}" Width="105"/>
+                <DataGridTextColumn Header="清单" Binding="{Binding ManifestFingerprint}" Width="220"/>
+                <DataGridTextColumn Header="原因" Binding="{Binding Reason}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
 
@@ -88,18 +88,18 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock x:Name="DetailsText"
-                           Text="Select a job to inspect its durable evidence."
+                           Text="选择一个作业以查看其持久化凭据。"
                            TextWrapping="Wrap"
                            Foreground="#334155"
                            MaxHeight="64"/>
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
-                    <Button x:Name="ReconcileButton" Content="Reconcile queue" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="Reconcile selected queue" Click="ReconcileButton_Click"/>
-                    <Button x:Name="AcknowledgeButton" Content="Acknowledge" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="Acknowledge selected job" Click="AcknowledgeButton_Click"/>
-                    <Button x:Name="VoidButton" Content="Void" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="Void selected job" Click="VoidButton_Click"/>
-                    <Button x:Name="RequestReprintButton" Content="Request reprint" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="Request linked reprint" Click="RequestReprintButton_Click"/>
-                    <Button x:Name="ApproveButton" Content="Approve reprint" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="Approve linked reprint" Click="ApproveButton_Click"/>
-                    <Button x:Name="PreviewButton" Content="Open approved preview" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="Open approved preview" Click="PreviewButton_Click"/>
-                    <Button x:Name="ExportSupportButton" Content="Export support evidence" Padding="13,6" AutomationProperties.Name="Export redacted support evidence" Click="ExportSupportButton_Click"/>
+                    <Button x:Name="ReconcileButton" Content="核对队列" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="核对所选队列" Click="ReconcileButton_Click"/>
+                    <Button x:Name="AcknowledgeButton" Content="确认" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="确认所选作业" Click="AcknowledgeButton_Click"/>
+                    <Button x:Name="VoidButton" Content="作废" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="作废所选作业" Click="VoidButton_Click"/>
+                    <Button x:Name="RequestReprintButton" Content="申请补打" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="申请关联补打" Click="RequestReprintButton_Click"/>
+                    <Button x:Name="ApproveButton" Content="批准补打" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="批准关联补打" Click="ApproveButton_Click"/>
+                    <Button x:Name="PreviewButton" Content="打开已批准预览" Padding="13,6" Margin="0,0,8,0" AutomationProperties.Name="打开已批准预览" Click="PreviewButton_Click"/>
+                    <Button x:Name="ExportSupportButton" Content="导出支持凭据" Padding="13,6" AutomationProperties.Name="导出脱敏支持凭据" Click="ExportSupportButton_Click"/>
                 </StackPanel>
             </Grid>
         </Border>

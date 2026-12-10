@@ -13,7 +13,7 @@ public sealed class DataWorkspaceViewModel : INotifyPropertyChanged
     private DataTransformDefinition? _selected;
     private string _outputName = "";
     private string _formula = "";
-    private string _status = "Select a sample row, then add or edit a transform.";
+    private string _status = "请先选择一个示例数据行，然后添加或编辑转换规则。";
     private string _result = "";
     private string _lineage = "";
     public DataWorkspaceViewModel(Func<DataRecord?> sample, IEnumerable<DataTransformDefinition> committed, Action<IReadOnlyList<DataTransformDefinition>> apply)
@@ -36,7 +36,7 @@ public sealed class DataWorkspaceViewModel : INotifyPropertyChanged
     public void RefreshSample()
     {
         Fields.Clear(); var sample = _sample();
-        if (sample is null) { Status = "No sample row is selected. Select an imported Excel/CSV row first."; Result = Lineage = ""; Changed(nameof(CanApply)); return; }
+        if (sample is null) { Status = "未选择示例行。请先选择一条已导入的 Excel/CSV 数据行。"; Result = Lineage = ""; Changed(nameof(CanApply)); return; }
         foreach (var field in sample.Values.Keys.OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) Fields.Add(field);
         Validate();
     }
@@ -47,12 +47,12 @@ public sealed class DataWorkspaceViewModel : INotifyPropertyChanged
     {
         var valid = ValidateInternal(out var evaluation);
         if (evaluation is null) { Result = Lineage = ""; Changed(nameof(CanApply)); return valid; }
-        Status = valid ? "Valid draft. Apply commits all definitions atomically." : string.Join(" ", evaluation.Errors);
+        Status = valid ? "草稿有效。点击“应用”将原子提交所有转换规则。" : string.Join(" ", evaluation.Errors);
         Result = valid && Selected is not null && evaluation.Record.TryGetValue(Selected.Name, out var value) ? value ?? "" : "";
         Lineage = valid ? string.Join("; ", evaluation.Lineage.Select(x => $"{x.OutputField} ← {string.Join(", ", x.InputFields)}")) : "";
         Changed(nameof(CanApply)); return valid;
     }
-    public bool Apply() { if (!ValidateInternal(out var evaluation) || evaluation is null) { Validate(); return false; } _apply(Drafts.ToArray()); Status = "Applied to the current template. Save the template to persist it."; Changed(nameof(CanApply)); return true; }
+    public bool Apply() { if (!ValidateInternal(out var evaluation) || evaluation is null) { Validate(); return false; } _apply(Drafts.ToArray()); Status = "已应用到当前模板，请保存模板以持久化。"; Changed(nameof(CanApply)); return true; }
     private bool ValidateInternal(out DataTransformResult? evaluation)
     {
         var sample = _sample(); if (sample is null) { evaluation = null; return false; }

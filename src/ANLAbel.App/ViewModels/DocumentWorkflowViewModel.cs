@@ -8,7 +8,7 @@ namespace ANLAbel.App.ViewModels;
 public sealed class DocumentWorkflowViewModel : INotifyPropertyChanged
 {
     private readonly string _path; private readonly Func<string> _hash;
-    private string _stateText="", _status="", _actor="local operator", _comment="";
+    private string _stateText="", _status="", _actor="本地操作员", _comment="";
     public DocumentWorkflowViewModel(string path, Func<string> hash) { _path=path; _hash=hash; Refresh(); }
     public event PropertyChangedEventHandler? PropertyChanged;
     public string StateText { get=>_stateText; private set=>Set(ref _stateText,value); }
@@ -21,12 +21,12 @@ public sealed class DocumentWorkflowViewModel : INotifyPropertyChanged
         var store=DocumentWorkflowSidecar.Open(_path); var events=store.ReadValid(out var diagnostics); var hash=_hash(); var latest=events.LastOrDefault();
         var state=latest is not null && latest.DocumentHash==hash ? latest.To : DocumentWorkflowState.Draft;
         StateText=$"{state} · {hash[..Math.Min(12,hash.Length)]}";
-        Status=diagnostics.Count>0 ? $"Audit requires repair: {string.Join(" ",diagnostics)}" : latest is not null && latest.DocumentHash!=hash ? "Document changed since the last workflow event; it is a new Draft revision." : "Local workflow audit is ready.";
+        Status=diagnostics.Count>0 ? $"审计记录需要修复: {string.Join(" ",diagnostics)}" : latest is not null && latest.DocumentHash!=hash ? "自上次流程事件后文档已变更，当前为新的草稿修订。" : "本地工作流审计已就绪。";
         Available=diagnostics.Count==0 ? DocumentWorkflowContract.GetAvailable(state) : Array.Empty<DocumentWorkflowTransition>(); Changed(nameof(Available));
     }
     public bool Transition(DocumentWorkflowTransition transition)
     {
-        try { var store=DocumentWorkflowSidecar.Open(_path); var hash=_hash(); var events=store.ReadValid(out var diagnostics); if(diagnostics.Count>0) throw new InvalidDataException("Workflow audit requires repair."); var from=events.LastOrDefault() is { } latest && latest.DocumentHash==hash ? latest.To : DocumentWorkflowState.Draft; store.Append(DocumentWorkflowSidecar.GetDocumentId(_path),hash,from,transition.To,Actor,Comment); Refresh(); return true; }
+        try { var store=DocumentWorkflowSidecar.Open(_path); var hash=_hash(); var events=store.ReadValid(out var diagnostics); if(diagnostics.Count>0) throw new InvalidDataException("工作流审计记录需要修复。"); var from=events.LastOrDefault() is { } latest && latest.DocumentHash==hash ? latest.To : DocumentWorkflowState.Draft; store.Append(DocumentWorkflowSidecar.GetDocumentId(_path),hash,from,transition.To,Actor,Comment); Refresh(); return true; }
         catch(Exception ex) { Status=ex.Message; return false; }
     }
     private bool Set<T>(ref T f,T v,[CallerMemberName]string? n=null){if(EqualityComparer<T>.Default.Equals(f,v))return false;f=v;Changed(n);return true;} private void Changed([CallerMemberName]string? n=null)=>PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(n));

@@ -45,7 +45,7 @@ public sealed class AppUpdateService
                 {
                     Status = UpdateStatus.Error,
                     CurrentVersion = currentVersion,
-                    ErrorMessage = "GitHub API rate limit exceeded. Please try again later or visit the release page directly."
+                    ErrorMessage = "GitHub API 请求频率受限，请稍后重试或直接访问发行页面。"
                 };
             }
 
@@ -55,7 +55,7 @@ public sealed class AppUpdateService
                 {
                     Status = UpdateStatus.Error,
                     CurrentVersion = currentVersion,
-                    ErrorMessage = $"Server returned HTTP {(int)response.StatusCode} ({response.ReasonPhrase})"
+                    ErrorMessage = $"服务器返回 HTTP {(int)response.StatusCode} ({response.ReasonPhrase})"
                 };
             }
 
@@ -68,7 +68,7 @@ public sealed class AppUpdateService
                 {
                     Status = UpdateStatus.Error,
                     CurrentVersion = currentVersion,
-                    ErrorMessage = "Could not parse release metadata from GitHub response."
+                    ErrorMessage = "无法从 GitHub 响应中解析版本元数据。"
                 };
             }
 
@@ -87,7 +87,7 @@ public sealed class AppUpdateService
             {
                 Status = UpdateStatus.Offline,
                 CurrentVersion = currentVersion,
-                ErrorMessage = $"Network connection error: {ex.Message}"
+                ErrorMessage = $"网络连接错误: {ex.Message}"
             };
         }
         catch (TaskCanceledException)
@@ -96,7 +96,7 @@ public sealed class AppUpdateService
             {
                 Status = UpdateStatus.Error,
                 CurrentVersion = currentVersion,
-                ErrorMessage = "Update check request timed out."
+                ErrorMessage = "检查更新请求超时。"
             };
         }
         catch (Exception ex)
@@ -105,7 +105,7 @@ public sealed class AppUpdateService
             {
                 Status = UpdateStatus.Error,
                 CurrentVersion = currentVersion,
-                ErrorMessage = $"Unexpected error checking updates: {ex.Message}"
+                ErrorMessage = $"检查更新时发生未知错误: {ex.Message}"
             };
         }
     }
@@ -120,7 +120,7 @@ public sealed class AppUpdateService
     {
         if (string.IsNullOrWhiteSpace(asset.DownloadUrl))
         {
-            throw new InvalidOperationException("Asset has no download URL.");
+            throw new InvalidOperationException("更新资源缺少下载链接。");
         }
 
         var tempDir = Path.Combine(Path.GetTempPath(), "ANLAbel_Updates");

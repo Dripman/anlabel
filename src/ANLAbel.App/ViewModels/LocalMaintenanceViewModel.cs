@@ -10,10 +10,10 @@ public sealed class LocalMaintenanceViewModel : INotifyPropertyChanged
 {
     private readonly Func<IReadOnlyList<DataSource>> _sources;
     private readonly Func<string> _historyPath;
-    private string _sourceStatus = "Not refreshed";
-    private string _registryStatus = "Not refreshed";
-    private string _preferencesStatus = "Not refreshed";
-    private string _retentionStatus = "Retention preview unavailable: no approved retention, archive, backup, or recovery policy exists.";
+    private string _sourceStatus = "尚未刷新";
+    private string _registryStatus = "尚未刷新";
+    private string _preferencesStatus = "尚未刷新";
+    private string _retentionStatus = "保留预览不可用：尚未配置已批准的保留、归档、备份或恢复策略。";
 
     public LocalMaintenanceViewModel(Func<IReadOnlyList<DataSource>> sources, Func<string> historyPath)
     {
@@ -34,22 +34,22 @@ public sealed class LocalMaintenanceViewModel : INotifyPropertyChanged
             var sources = _sources();
             var missing = sources.Count(source => string.IsNullOrWhiteSpace(source.FilePath) || !File.Exists(source.FilePath));
             RegistryStatus = sources.Count == 0
-                ? "Local registry is available; it currently has no shared data sources."
-                : $"Local registry: {sources.Count} source(s), {missing} missing or unavailable file(s).";
+                ? "本地注册表可用；当前没有共享数据源。"
+                : $"本地注册表: {sources.Count} 个数据源，{missing} 个文件缺失或不可用。";
             var history = _historyPath();
             SourceStatus = string.IsNullOrWhiteSpace(history)
-                ? "History evidence location is unavailable."
-                : $"History evidence is local: {Path.GetFileName(history)}.";
+                ? "历史凭据位置不可用。"
+                : $"历史凭据位于本地: {Path.GetFileName(history)}。";
             var preferencesPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ANLAbel", "designer-preferences.json");
             PreferencesStatus = File.Exists(preferencesPath)
-                ? "Designer preferences are saved locally; change them through their existing designer controls."
-                : "Designer preferences have no saved file yet; application defaults remain in effect.";
+                ? "设计器首选项已保存在本地；请通过现有设计器控件进行修改。"
+                : "尚无已保存的设计器首选项文件；当前使用应用程序默认设置。";
         }
         catch (Exception ex)
         {
-            SourceStatus = $"Maintenance status read failed: {ex.Message}";
-            RegistryStatus = "Data-source registry status is unavailable.";
-            PreferencesStatus = "Designer-preferences status is unavailable.";
+            SourceStatus = $"读取维护状态失败: {ex.Message}";
+            RegistryStatus = "数据源注册表状态不可用。";
+            PreferencesStatus = "设计器首选项状态不可用。";
         }
     }
 

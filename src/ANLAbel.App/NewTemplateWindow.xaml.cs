@@ -21,11 +21,11 @@ public partial class NewTemplateWindow : Window
             DpiBox.SelectedItem is not ComboBoxItem dpiItem ||
             !int.TryParse(dpiItem.Content?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var dpi))
         {
-            MessageBox.Show(this, "Please enter valid width, height and DPI.", "Invalid template", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "请输入有效的宽度、高度和 DPI。", "模板参数无效", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        Request = new NewTemplateRequest(string.IsNullOrWhiteSpace(NameBox.Text) ? "Untitled Label" : NameBox.Text.Trim(), width, height, dpi);
+        Request = new NewTemplateRequest(string.IsNullOrWhiteSpace(NameBox.Text) ? "未命名标签" : NameBox.Text.Trim(), width, height, dpi);
         DialogResult = true;
     }
 

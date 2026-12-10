@@ -21,6 +21,15 @@ public static class TextBoxOverflowDetector
     private const double HorizontalOverflowToleranceDip = 0.2;
     private const double StaticTextHorizontalPaddingDip = 2;
     private const string DefaultFontFamilyName = "Arial";
+    private static readonly string[] DeterministicCjkFallbackFamilies =
+    [
+        "Microsoft YaHei", "微软雅黑",
+        "SimSun", "宋体",
+        "SimHei", "黑体",
+        "KaiTi", "楷体",
+        "FangSong", "仿宋",
+        "DengXian", "等线"
+    ];
     public const double MinimumShrinkFontSizePt = 4.0;
     public const double MinimumScaleWidthFactor = 0.5;
     private const int ShrinkFontIterations = 18;
@@ -242,7 +251,7 @@ public static class TextBoxOverflowDetector
         double? fontSizePtOverride = null)
     {
         var typeface = new Typeface(
-            new FontFamily(ResolveFontFamilyName(item.Style.FontFamily)),
+            new FontFamily(ResolveCompositeFontFamilyName(item.Style.FontFamily)),
             item.Style.Italic ? FontStyles.Italic : FontStyles.Normal,
             item.Style.Bold ? FontWeights.Bold : FontWeights.Normal,
             FontStretches.Normal);
@@ -578,12 +587,15 @@ public static class TextBoxOverflowDetector
         var missing = new SortedSet<int>();
         var glyphMapAvailable = false;
 
+        var styleFontStyle = item.Style.Italic ? FontStyles.Italic : FontStyles.Normal;
+        var styleFontWeight = item.Style.Bold ? FontWeights.Bold : FontWeights.Normal;
+
         try
         {
             var typeface = new Typeface(
                 new FontFamily(resolved),
-                item.Style.Italic ? FontStyles.Italic : FontStyles.Normal,
-                item.Style.Bold ? FontWeights.Bold : FontWeights.Normal,
+                styleFontStyle,
+                styleFontWeight,
                 FontStretches.Normal);
             if (typeface.TryGetGlyphTypeface(out var glyphTypeface))
             {
@@ -594,6 +606,30 @@ public static class TextBoxOverflowDetector
                         || glyphIndex == 0)
                     {
                         missing.Add(codePoint);
+                    }
+                }
+            }
+
+            if (missing.Count > 0)
+            {
+                foreach (var fallbackFamily in GetInstalledFallbackFamilies(resolved, installedFontFamilyNames))
+                {
+                    var fallbackTypeface = new Typeface(
+                        new FontFamily(fallbackFamily),
+                        styleFontStyle,
+                        styleFontWeight,
+                        FontStretches.Normal);
+                    if (!fallbackTypeface.TryGetGlyphTypeface(out var fallbackGlyphTypeface))
+                    {
+                        continue;
+                    }
+
+                    missing.RemoveWhere(codePoint =>
+                        fallbackGlyphTypeface.CharacterToGlyphMap.TryGetValue(codePoint, out var glyphIndex)
+                        && glyphIndex != 0);
+                    if (missing.Count == 0)
+                    {
+                        break;
                     }
                 }
             }
@@ -630,6 +666,36 @@ public static class TextBoxOverflowDetector
         // desktop build. Keep the fallback stable so preview and print do not
         // resolve different metrics just because the original family is absent.
         return DefaultFontFamilyName;
+    }
+
+    /// <summary>
+    /// Builds a deterministic composite font family string (primary + installed
+    /// CJK fallback faces) so default Latin fonts (e.g. Arial, Courier New)
+    /// render and print Chinese text identically across designer, preview, and print.
+    /// </summary>
+    public static string ResolveCompositeFontFamilyName(string? fontFamily, IReadOnlySet<string>? installedFontFamilyNames = null)
+    {
+        var primary = ResolveFontFamilyName(fontFamily, installedFontFamilyNames);
+        var fallbacks = GetInstalledFallbackFamilies(primary, installedFontFamilyNames)
+            .Take(3)
+            .ToArray();
+        return fallbacks.Length == 0
+            ? primary
+            : $"{primary}, {string.Join(", ", fallbacks)}";
+    }
+
+    private static IEnumerable<string> GetInstalledFallbackFamilies(string primary, IReadOnlySet<string>? installedFontFamilyNames)
+    {
+        var availableNames = installedFontFamilyNames ?? InstalledFontFamilyNames.Value;
+        var yielded = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { primary };
+        foreach (var candidate in DeterministicCjkFallbackFamilies)
+        {
+            var matched = availableNames.FirstOrDefault(name => string.Equals(name, candidate, StringComparison.OrdinalIgnoreCase));
+            if (matched is not null && yielded.Add(matched))
+            {
+                yield return matched;
+            }
+        }
     }
 
     private static string? FindAvailableFontFamily(string requested, IReadOnlySet<string>? installedFontFamilyNames)

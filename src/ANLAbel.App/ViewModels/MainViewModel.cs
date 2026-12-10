@@ -711,15 +711,15 @@ public sealed class MainViewModel : ObservableObject
     };
     public string SelectedObjectTypeText => SelectedObject?.Type switch
     {
-        ObjectType.Text => "Text",
-        ObjectType.TextBox => "Text Box",
-        ObjectType.BarcodeCode128 => "Barcode",
-        ObjectType.QRCode => "QR Code",
-        ObjectType.DataMatrix => "Data Matrix",
-        ObjectType.Rectangle => "Rectangle",
-        ObjectType.Ellipse => "Ellipse",
-        ObjectType.Line => "Line",
-        _ => "Object"
+        ObjectType.Text => "静态文本",
+        ObjectType.TextBox => "文本框",
+        ObjectType.BarcodeCode128 => "一维条码",
+        ObjectType.QRCode => "二维码 (QR)",
+        ObjectType.DataMatrix => "Data Matrix 二维码",
+        ObjectType.Rectangle => "矩形",
+        ObjectType.Ellipse => "椭圆",
+        ObjectType.Line => "直线",
+        _ => "对象"
     };
     public string SelectedObjectSummaryText => SelectedObject is null
         ? string.Empty
@@ -740,12 +740,12 @@ public sealed class MainViewModel : ObservableObject
 
     public string LinkedExcelSourceText => HasLinkedExcelSource
         ? $"{Path.GetFileName(Template.DatabaseConfig.FilePath)} / {Template.DatabaseConfig.SheetName}"
-        : "No Excel file linked";
+        : "未关联 Excel 文件";
     public string ExcelLinkStatusText => IsExcelLinkBroken
-        ? "⚠ Excel link broken — click Relink to locate the file"
+        ? "⚠ Excel 链接已断开 — 点击“重新关联”以定位文件"
         : string.Empty;
     public string ExcelDataFreshnessText => HasLinkedExcelSource && !IsExcelLinkBroken && _excelDataReadAtLocal is not null
-        ? $"Data read at {_excelDataReadAtLocal.Value:HH:mm:ss}"
+        ? $"数据读取于 {_excelDataReadAtLocal.Value:HH:mm:ss}"
         : string.Empty;
     public ExcelLinkVerificationState ExcelLinkVerificationState
     {
@@ -764,43 +764,43 @@ public sealed class MainViewModel : ObservableObject
 
     public string ExcelLinkVerificationTitle => ExcelLinkVerificationState switch
     {
-        ExcelLinkVerificationState.Checking => "Checking Excel link...",
-        ExcelLinkVerificationState.Verified => "Excel link verified",
-        ExcelLinkVerificationState.Stale => "Excel changed after verification",
-        ExcelLinkVerificationState.Failed => "Excel verification failed",
-        _ => "Excel source not linked"
+        ExcelLinkVerificationState.Checking => "正在检查 Excel 链接...",
+        ExcelLinkVerificationState.Verified => "Excel 链接已验证",
+        ExcelLinkVerificationState.Stale => "验证后 Excel 文件已变更",
+        ExcelLinkVerificationState.Failed => "Excel 验证失败",
+        _ => "未关联 Excel 数据源"
     };
 
     public string ExcelLinkVerificationDetail => ExcelLinkVerificationState switch
     {
-        ExcelLinkVerificationState.Checking => "Opening workbook and validating the selected sheet.",
-        ExcelLinkVerificationState.Verified => $"{Path.GetFileName(Template.DatabaseConfig.FilePath)}  ·  Sheet: {Template.DatabaseConfig.SheetName}",
-        ExcelLinkVerificationState.Stale => "Loaded rows may no longer match the workbook.",
+        ExcelLinkVerificationState.Checking => "正在打开工作簿并验证所选工作表。",
+        ExcelLinkVerificationState.Verified => $"{Path.GetFileName(Template.DatabaseConfig.FilePath)}  ·  工作表: {Template.DatabaseConfig.SheetName}",
+        ExcelLinkVerificationState.Stale => "已加载的数据行可能已与工作簿不一致。",
         ExcelLinkVerificationState.Failed => string.IsNullOrWhiteSpace(_excelLinkVerificationFailureMessage)
-            ? "The file or selected sheet could not be validated."
+            ? "无法验证文件或所选工作表。"
             : _excelLinkVerificationFailureMessage,
-        _ => "Link a workbook before using row data."
+        _ => "使用行数据前请先关联工作簿。"
     };
 
     public string ExcelLinkVerificationActionText => ExcelLinkVerificationState switch
     {
-        ExcelLinkVerificationState.Checking => "Checking...",
-        ExcelLinkVerificationState.Stale => "Update & verify",
-        ExcelLinkVerificationState.NotLinked => "Link Excel...",
-        _ => "Recheck Excel link"
+        ExcelLinkVerificationState.Checking => "检查中...",
+        ExcelLinkVerificationState.Stale => "更新并验证",
+        ExcelLinkVerificationState.NotLinked => "关联 Excel...",
+        _ => "重新检查 Excel 链接"
     };
 
     public string ExcelLinkVerificationTrustText => ExcelLinkVerificationState switch
     {
-        ExcelLinkVerificationState.Checking => "Please wait — printing remains blocked.",
-        ExcelLinkVerificationState.Verified => $"{_excelLinkVerifiedColumnCount} columns · {_excelLinkVerifiedRowCount} rows · checked {_excelLinkVerifiedAtLocal:HH:mm:ss}",
-        ExcelLinkVerificationState.Stale => "Printing remains blocked until the data is refreshed.",
-        ExcelLinkVerificationState.Failed => "Relink the workbook if its path or sheet changed.",
-        _ => "Checks file, sheet and header before use."
+        ExcelLinkVerificationState.Checking => "请稍候 — 打印暂时被阻止。",
+        ExcelLinkVerificationState.Verified => $"{_excelLinkVerifiedColumnCount} 列 · {_excelLinkVerifiedRowCount} 行 · 检查于 {_excelLinkVerifiedAtLocal:HH:mm:ss}",
+        ExcelLinkVerificationState.Stale => "刷新数据前打印将保持阻止状态。",
+        ExcelLinkVerificationState.Failed => "若路径或工作表已变更，请重新关联工作簿。",
+        _ => "使用前会检查文件、工作表与标题行。"
     };
     public string CurrentExcelRowText => ExcelDataView is null || ExcelDataView.Count == 0 || SelectedDataItem is not DataRowView rowView
-        ? "No Excel row selected"
-        : $"Row {GetDataRowViewIndex(rowView) + 1} of {ExcelDataView.Count}";
+        ? "未选择 Excel 行"
+        : $"第 {GetDataRowViewIndex(rowView) + 1} / {ExcelDataView.Count} 行";
 
     /// <summary>
     /// True when the linked Excel file changed on disk since the last import/refresh
@@ -824,7 +824,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public string ExcelStaleNoticeText => IsExcelDataStale
-        ? "⚠ Excel file changed on disk — click Update Excel to refresh"
+        ? "⚠ 磁盘上的 Excel 文件已修改 — 请点击“更新 Excel”以刷新"
         : string.Empty;
 
     /// <summary>
@@ -887,15 +887,15 @@ public sealed class MainViewModel : ObservableObject
     public string SelectedBindingPreviewValue => EvaluateSelectedBinding().PreviewValue;
     public string SelectedBindingUsedFieldsText => string.Join(", ", EvaluateSelectedBinding().UsedFields);
     public string SelectedBindingMissingFieldsText => string.Join(", ", EvaluateSelectedBinding().MissingFields);
-    public string SelectedBindingUsedFieldsSummary => string.IsNullOrWhiteSpace(SelectedBindingUsedFieldsText) ? string.Empty : $"Linked fields: {SelectedBindingUsedFieldsText}";
-    public string SelectedBindingMissingFieldsSummary => string.IsNullOrWhiteSpace(SelectedBindingMissingFieldsText) ? string.Empty : $"Missing fields: {SelectedBindingMissingFieldsText}";
+    public string SelectedBindingUsedFieldsSummary => string.IsNullOrWhiteSpace(SelectedBindingUsedFieldsText) ? string.Empty : $"已关联字段: {SelectedBindingUsedFieldsText}";
+    public string SelectedBindingMissingFieldsSummary => string.IsNullOrWhiteSpace(SelectedBindingMissingFieldsText) ? string.Empty : $"缺失字段: {SelectedBindingMissingFieldsText}";
     public string SelectedBindingStatusText => EvaluateSelectedBinding().StatusText;
     public string SelectedBindingErrorsText => string.Join(Environment.NewLine, EvaluateSelectedBinding().Errors);
     public IReadOnlyList<BindingIssueSummary> BindingIssues => GetBindingIssues();
     public bool HasBindingIssues => BindingIssues.Count > 0;
     public string BindingIssuesSummary => HasBindingIssues
-        ? $"{BindingIssues.Count} object(s) have broken or incomplete Excel bindings."
-        : "All Excel bindings match the current workbook.";
+        ? $"{BindingIssues.Count} 个对象的 Excel 绑定已断开或不完整。"
+        : "所有 Excel 绑定均与当前工作簿匹配。";
     public IReadOnlyList<string> FormulaSeparators { get; } = [" - ", " | ", " / ", "_", " ", ": "];
 
     public ObjectType? DrawingTool
@@ -1040,20 +1040,20 @@ public sealed class MainViewModel : ObservableObject
     public bool HasPrinterQueueWarning => !PrinterQueueStatus.IsAvailable;
 
     public string PrinterDisplayName => string.IsNullOrWhiteSpace(Template.PrinterProfile.PrinterName)
-        ? "Not selected"
+        ? "未选择"
         : Template.PrinterProfile.PrinterName;
 
     public string PrinterQueueStatusText => PrinterQueueStatus.IsAvailable
         ? string.Empty
         : string.IsNullOrWhiteSpace(Template.PrinterProfile.PrinterName)
-            ? "Select a verified printer"
-            : "Printer unavailable";
+            ? "请选择已验证的打印机"
+            : "打印机不可用";
 
     public string PrinterQueueStatusMessage => PrinterQueueStatus.IsAvailable
         ? string.Empty
         : string.IsNullOrWhiteSpace(PrinterQueueStatus.ErrorMessage)
-            ? "The saved printer queue is unavailable. Open Printer Setup and choose a verified queue before printing."
-            : $"{PrinterQueueStatus.ErrorMessage} Open Printer Setup and choose a verified queue before printing.";
+            ? "保存的打印机队列不可用。打印前请打开“打印机设置”选择已验证的队列。"
+            : $"{PrinterQueueStatus.ErrorMessage} 打印前请打开“打印机设置”选择已验证的队列。";
 
     /// <summary>
     /// Rechecks the saved queue off the WPF dispatcher. The result is applied
@@ -1070,7 +1070,7 @@ public sealed class MainViewModel : ObservableObject
                 () => string.IsNullOrWhiteSpace(requestedName)
                     ? PrinterQueueLookupResult.Missing(
                         requestedName,
-                        "No printer queue is selected. Choose a verified industrial printer before printing.")
+                        "未选择打印机队列。打印前请选择已验证的工业打印机。")
                     : _printerQueueLookup.Resolve(requestedName),
                 cancellationToken).ConfigureAwait(true);
         }
@@ -1082,7 +1082,7 @@ public sealed class MainViewModel : ObservableObject
         {
             result = PrinterQueueLookupResult.Missing(
                 requestedName,
-                $"Printer queue lookup failed: {ex.Message}");
+                $"打印机队列查询失败: {ex.Message}");
         }
 
         if (!string.Equals(
@@ -1096,7 +1096,7 @@ public sealed class MainViewModel : ObservableObject
         PrinterQueueStatus = result;
         if (!result.IsAvailable)
         {
-            StatusText = $"Printer warning: {PrinterQueueStatusMessage}";
+            StatusText = $"打印机警告: {PrinterQueueStatusMessage}";
         }
     }
 
@@ -1120,9 +1120,9 @@ public sealed class MainViewModel : ObservableObject
     public bool HasPendingPrintRecovery => PrintRecoveryReport.RequiresRepair || PrintRecoveryReport.HasPendingJobs;
 
     public string PrintRecoveryStatusText => PrintRecoveryReport.RequiresRepair
-        ? "Review print event log"
+        ? "复核打印事件日志"
         : PrintRecoveryReport.HasPendingJobs
-            ? $"Review {PrintRecoveryReport.Candidates.Count} print job(s)"
+            ? $"复核 {PrintRecoveryReport.Candidates.Count} 个打印作业"
             : string.Empty;
 
     public bool IsToolboxVisible
@@ -1400,7 +1400,7 @@ public sealed class MainViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(printerName))
         {
             throw new InvalidOperationException(
-                "Reprint dispatch was blocked because no verified printer queue is selected.");
+                "补打被阻止：未选择已验证的打印机队列。");
         }
 
         // Reprint approval includes the physical output contract captured by
@@ -1446,12 +1446,12 @@ public sealed class MainViewModel : ObservableObject
     {
         IsToolboxVisible = true;
         IsPropertiesVisible = true;
-        StatusText = "Workspace panels restored";
+        StatusText = "已恢复工作区面板";
     }
 
     public void NewTemplate(NewTemplateRequest? request)
     {
-        request ??= new NewTemplateRequest("Untitled Label", 100, 50, 203);
+        request ??= new NewTemplateRequest("未命名标签", 100, 50, 203);
         StopWatchingExcelFile();
         IsExcelDataStale = false;
         ExcelDataView = null;
@@ -1476,7 +1476,7 @@ public sealed class MainViewModel : ObservableObject
         ResetHistory();
         SelectedObject = null;
         CurrentFilePath = string.Empty;
-        StatusText = $"New template: {Template.WidthMm} x {Template.HeightMm} mm";
+        StatusText = $"新建模板: {Template.WidthMm} x {Template.HeightMm} mm";
     }
 
     public async Task SaveAsync(string filePath)
@@ -1484,7 +1484,7 @@ public sealed class MainViewModel : ObservableObject
         UpdateRelativePath(filePath);
         await _projectFileService.SaveAsync(Template, filePath);
         CurrentFilePath = filePath;
-        StatusText = $"Saved: {Path.GetFileName(filePath)}";
+        StatusText = $"已保存: {Path.GetFileName(filePath)}";
     }
 
     public async Task<ProjectLoadResult> OpenAsync(string filePath)
@@ -1505,7 +1505,7 @@ public sealed class MainViewModel : ObservableObject
         if (loadResult.RecoveredFromBackup)
         {
             CurrentFilePath = string.Empty;
-            StatusText = $"Recovered {Path.GetFileName(filePath)} from backup. Use Save As to create a new template.";
+            StatusText = $"已从备份恢复 {Path.GetFileName(filePath)}。请使用“另存为”创建新模板。";
         }
 
         return loadResult;
@@ -1525,7 +1525,7 @@ public sealed class MainViewModel : ObservableObject
         CurrentFilePath = string.Empty;
         SelectedObject = Template.Objects.OrderByDescending(item => item.ZIndex).FirstOrDefault();
         await RestoreLinkedExcelDataAsync();
-        StatusText = $"Đã mở mẫu từ thư viện: {template.Name}";
+        StatusText = $"已从模板库打开: {template.Name}";
     }
 
     public Task<IReadOnlyList<string>> GetExcelSheetNamesAsync(string filePath, CancellationToken cancellationToken = default)
@@ -1568,7 +1568,7 @@ public sealed class MainViewModel : ObservableObject
         Template.PrinterProfile.Dpi = dpi;
         Template.PrinterProfile.ScaleX = Template.PrinterProfile.ScaleX == 0 ? 1 : Template.PrinterProfile.ScaleX;
         Template.PrinterProfile.ScaleY = Template.PrinterProfile.ScaleY == 0 ? 1 : Template.PrinterProfile.ScaleY;
-        StatusText = $"Printer: {printer.Name}, paper: {paper.Name} ({widthMm:0.##} x {heightMm:0.##} mm), orientation: {orientation}";
+        StatusText = $"打印机: {printer.Name}，纸张: {paper.Name} ({widthMm:0.##} x {heightMm:0.##} mm)，方向: {orientation}";
     }
 
     public async Task ImportExcelAsync(string filePath, string sheetName, CancellationToken cancellationToken = default)
@@ -1649,8 +1649,8 @@ public sealed class MainViewModel : ObservableObject
         StartWatchingExcelFile(filePath);
 
         var issueCount = GetBindingIssues().Count;
-        var issueSuffix = issueCount > 0 ? $" — {issueCount} object(s) have missing/broken bindings" : string.Empty;
-        StatusText = $"Imported {table.Rows.Count} rows from {Path.GetFileName(filePath)} / {sheetName}{issueSuffix}";
+        var issueSuffix = issueCount > 0 ? $" — {issueCount} 个对象存在缺失或损坏的绑定" : string.Empty;
+        StatusText = $"已从 {Path.GetFileName(filePath)} / {sheetName} 导入 {table.Rows.Count} 行数据{issueSuffix}";
         LogDataOperation(operation, filePath, sheetName, table.Rows.Count, table.Columns.Count, success: true, errorMessage: string.Empty);
     }
 
@@ -1679,14 +1679,14 @@ public sealed class MainViewModel : ObservableObject
     {
         if (!CanRefreshExcelData())
         {
-            StatusText = "No Excel database is linked yet";
+            StatusText = "尚未关联 Excel 数据库";
             return;
         }
 
         var currentWriteTimeUtc = TryGetFileWriteTimeUtc(Template.DatabaseConfig.FilePath);
         if (currentWriteTimeUtc is not null && currentWriteTimeUtc == _excelDataSourceWriteTimeUtc)
         {
-            StatusText = $"Excel data already up to date ({ExcelDataFreshnessText}) — file has not changed since last read";
+            StatusText = $"Excel 数据已是最新 ({ExcelDataFreshnessText}) — 自上次读取后文件未变更";
             return;
         }
 
@@ -1704,7 +1704,7 @@ public sealed class MainViewModel : ObservableObject
         if (!HasLinkedExcelSource)
         {
             ExcelLinkVerificationState = ExcelLinkVerificationState.NotLinked;
-            StatusText = "No Excel database is linked yet";
+            StatusText = "尚未关联 Excel 数据库";
             return;
         }
 
@@ -1722,7 +1722,7 @@ public sealed class MainViewModel : ObservableObject
                     "Verify",
                     cancellationToken);
                 IsExcelLinkBroken = false;
-                StatusText = $"Excel updated and verified: {LinkedExcelSourceText}";
+                StatusText = $"Excel 已更新并验证: {LinkedExcelSourceText}";
                 return;
             }
 
@@ -1740,7 +1740,7 @@ public sealed class MainViewModel : ObservableObject
 
             IsExcelLinkBroken = false;
             MarkExcelLinkVerified(ExcelDataView?.Count ?? 0, ExcelHeaders.Count);
-            StatusText = $"Excel link verified: {LinkedExcelSourceText}. {result.Message}";
+            StatusText = $"Excel 链接已验证: {LinkedExcelSourceText}。{result.Message}";
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -1762,12 +1762,12 @@ public sealed class MainViewModel : ObservableObject
     private void MarkExcelLinkVerificationFailed(string message)
     {
         _excelLinkVerificationFailureMessage = string.IsNullOrWhiteSpace(message)
-            ? "The workbook could not be validated."
+            ? "无法验证工作簿。"
             : message;
         IsExcelLinkBroken = !File.Exists(Template.DatabaseConfig.FilePath);
         ExcelLinkVerificationState = ExcelLinkVerificationState.Failed;
         OnPropertyChanged(nameof(ExcelLinkVerificationDetail));
-        StatusText = $"Excel verification failed: {_excelLinkVerificationFailureMessage}";
+        StatusText = $"Excel 验证失败: {_excelLinkVerificationFailureMessage}";
     }
 
     /// <summary>
@@ -1911,7 +1911,7 @@ public sealed class MainViewModel : ObservableObject
         }
 
         // Key not found — data may have changed. Keep LastSelectedRow but warn.
-        StatusText = $"Key row \"{keyValue}\" not found in column \"{keyField}\" — row may have been removed or changed";
+        StatusText = $"在列“{keyField}”中未找到键行“{keyValue}” — 该行可能已被移除或修改";
         return null;
     }
 
@@ -1933,7 +1933,7 @@ public sealed class MainViewModel : ObservableObject
             IsExcelDataStale = false;
             IsExcelLinkBroken = false;
             ExcelLinkVerificationState = ExcelLinkVerificationState.NotLinked;
-            StatusText = $"Opened: {Path.GetFileName(CurrentFilePath)}";
+            StatusText = $"已打开: {Path.GetFileName(CurrentFilePath)}";
             return;
         }
 
@@ -1969,8 +1969,8 @@ public sealed class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(SelectedKeyFieldName));
             OnPropertyChanged(nameof(SelectedCopiesFieldName));
             IsExcelLinkBroken = true;
-            MarkExcelLinkVerificationFailed($"File not found: {Template.DatabaseConfig.FilePath}");
-            StatusText = $"Opened: {Path.GetFileName(CurrentFilePath)}. Linked Excel file not found: {Template.DatabaseConfig.FilePath}";
+            MarkExcelLinkVerificationFailed($"未找到文件: {Template.DatabaseConfig.FilePath}");
+            StatusText = $"已打开: {Path.GetFileName(CurrentFilePath)}。未找到关联的 Excel 文件: {Template.DatabaseConfig.FilePath}";
             return;
         }
 
@@ -1986,7 +1986,7 @@ public sealed class MainViewModel : ObservableObject
             }
 
             IsExcelLinkBroken = false;
-            StatusText = $"Opened: {Path.GetFileName(CurrentFilePath)}. Excel link restored: {Path.GetFileName(Template.DatabaseConfig.FilePath)} / {Template.DatabaseConfig.SheetName}";
+            StatusText = $"已打开: {Path.GetFileName(CurrentFilePath)}。已恢复 Excel 链接: {Path.GetFileName(Template.DatabaseConfig.FilePath)} / {Template.DatabaseConfig.SheetName}";
         }
         catch (Exception ex)
         {
@@ -1998,7 +1998,7 @@ public sealed class MainViewModel : ObservableObject
             OnPropertyChanged(nameof(CurrentExcelRowText));
             IsExcelLinkBroken = true;
             MarkExcelLinkVerificationFailed(ex.Message);
-            StatusText = $"Opened: {Path.GetFileName(CurrentFilePath)}. Excel link could not be restored: {ex.Message}";
+            StatusText = $"已打开: {Path.GetFileName(CurrentFilePath)}。无法恢复 Excel 链接: {ex.Message}";
         }
     }
 
@@ -2009,8 +2009,8 @@ public sealed class MainViewModel : ObservableObject
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Locate Excel file",
-            Filter = "Data Files (*.xlsx;*.xlsm;*.csv)|*.xlsx;*.xlsm;*.csv|All Files (*.*)|*.*",
+            Title = "定位 Excel 文件",
+            Filter = "数据文件 (*.xlsx;*.xlsm;*.csv)|*.xlsx;*.xlsm;*.csv|所有文件 (*.*)|*.*",
             FileName = Path.GetFileName(Template.DatabaseConfig.FilePath)
         };
 
@@ -2029,13 +2029,13 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Cannot read Excel file: {ex.Message}";
+            StatusText = $"无法读取 Excel 文件: {ex.Message}";
             return;
         }
 
         if (sheets.Count == 0)
         {
-            StatusText = $"No sheets found in {Path.GetFileName(filePath)}";
+            StatusText = $"在 {Path.GetFileName(filePath)} 中未找到工作表";
             return;
         }
 
@@ -2054,12 +2054,12 @@ public sealed class MainViewModel : ObservableObject
         {
             await ImportExcelAsync(filePath, sheetName, "Relink");
             IsExcelLinkBroken = false;
-            StatusText = $"Excel re-linked: {Path.GetFileName(filePath)} / {sheetName}";
+            StatusText = $"已重新关联 Excel: {Path.GetFileName(filePath)} / {sheetName}";
         }
         catch (Exception ex)
         {
             IsExcelLinkBroken = true;
-            StatusText = $"Re-link failed: {ex.Message}";
+            StatusText = $"重新关联失败: {ex.Message}";
         }
     }
 
@@ -2108,7 +2108,7 @@ public sealed class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedCopiesFieldName));
         RaiseDatabaseFieldStateChanged();
 
-        StatusText = "Excel link removed. Objects keep their bindings — import Excel again to resume printing.";
+        StatusText = "已移除 Excel 链接。对象保留字段绑定 — 重新导入 Excel 即可恢复打印。";
         LogDataOperation("Unlink", previousFilePath, previousSheetName, rowCount: 0, columnCount: 0, success: true, errorMessage: string.Empty);
     }
 
@@ -2132,7 +2132,7 @@ public sealed class MainViewModel : ObservableObject
         if (existing is not null)
         {
             Template.DatabaseConfig.DataSourceId = existing.Id;
-            StatusText = $"Already a shared data source: {existing.DisplayName}";
+            StatusText = $"已存在共享数据源: {existing.DisplayName}";
             return;
         }
 
@@ -2146,7 +2146,7 @@ public sealed class MainViewModel : ObservableObject
         _dataSourceRegistry.Save();
         DataSources.Add(source);
         Template.DatabaseConfig.DataSourceId = source.Id;
-        StatusText = $"Added shared data source: {source.DisplayName}";
+        StatusText = $"已添加共享数据源: {source.DisplayName}";
     }
 
     /// <summary>
@@ -2160,12 +2160,12 @@ public sealed class MainViewModel : ObservableObject
         {
             await ImportExcelAsync(source.FilePath, source.SheetName, "Import");
             RecordDataSourceUsage(source);
-            StatusText = $"Using shared data source: {source.DisplayName}";
+            StatusText = $"正在使用共享数据源: {source.DisplayName}";
         }
         catch (Exception ex)
         {
             IsExcelLinkBroken = true;
-            StatusText = $"Could not use shared data source '{source.DisplayName}': {ex.Message}";
+            StatusText = $"无法使用共享数据源 '{source.DisplayName}': {ex.Message}";
         }
     }
 
@@ -2210,7 +2210,7 @@ public sealed class MainViewModel : ObservableObject
         _dataSourceRegistry.Remove(source.Id);
         _dataSourceRegistry.Save();
         DataSources.Remove(source);
-        StatusText = $"Removed shared data source: {source.DisplayName}";
+        StatusText = $"已移除共享数据源: {source.DisplayName}";
     }
 
     /// <summary>
@@ -2223,8 +2223,8 @@ public sealed class MainViewModel : ObservableObject
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Locate Excel file for shared data source",
-            Filter = "Data Files (*.xlsx;*.xlsm;*.csv)|*.xlsx;*.xlsm;*.csv|All Files (*.*)|*.*",
+            Title = "为共享数据源定位 Excel 文件",
+            Filter = "数据文件 (*.xlsx;*.xlsm;*.csv)|*.xlsx;*.xlsm;*.csv|所有文件 (*.*)|*.*",
             FileName = Path.GetFileName(source.FilePath)
         };
 
@@ -2240,13 +2240,13 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Cannot read Excel file: {ex.Message}";
+            StatusText = $"无法读取 Excel 文件: {ex.Message}";
             return;
         }
 
         if (sheets.Count == 0)
         {
-            StatusText = $"No sheets found in {Path.GetFileName(dialog.FileName)}";
+            StatusText = $"在 {Path.GetFileName(dialog.FileName)} 中未找到工作表";
             return;
         }
 
@@ -2254,7 +2254,7 @@ public sealed class MainViewModel : ObservableObject
         source.SheetName = sheets.Contains(source.SheetName) ? source.SheetName : sheets[0];
         _dataSourceRegistry.Upsert(source);
         _dataSourceRegistry.Save();
-        StatusText = $"Relinked shared data source: {source.DisplayName}";
+        StatusText = $"已重新关联共享数据源: {source.DisplayName}";
 
         if (string.Equals(Template.DatabaseConfig.DataSourceId, source.Id, StringComparison.OrdinalIgnoreCase))
         {
@@ -2569,7 +2569,7 @@ public sealed class MainViewModel : ObservableObject
             AddLabelDatabaseField(field, updateStatus: false);
         }
 
-        StatusText = $"Added {LabelDatabaseFields.Count} field(s) for label design";
+        StatusText = $"已添加 {LabelDatabaseFields.Count} 个字段用于标签设计";
         RaiseDatabaseFieldStateChanged();
     }
 
@@ -2579,7 +2579,7 @@ public sealed class MainViewModel : ObservableObject
         {
             if (updateStatus)
             {
-                StatusText = $"Field already added: {field.Name}";
+                StatusText = $"字段已添加: {field.Name}";
             }
             return;
         }
@@ -2590,7 +2590,7 @@ public sealed class MainViewModel : ObservableObject
         SelectedExcelField = clone.Name;
         if (updateStatus)
         {
-            StatusText = $"Added label field: {field.Name}";
+            StatusText = $"已添加标签字段: {field.Name}";
         }
 
         RaiseDatabaseFieldStateChanged();
@@ -2607,7 +2607,7 @@ public sealed class MainViewModel : ObservableObject
         LabelDatabaseFields.Remove(SelectedLabelDatabaseField);
         SelectedLabelDatabaseField = LabelDatabaseFields.FirstOrDefault();
         SelectedExcelField = SelectedLabelDatabaseField?.Name;
-        StatusText = $"Removed label field: {removedName}";
+        StatusText = $"已移除标签字段: {removedName}";
         RaiseDatabaseFieldStateChanged();
     }
 
@@ -2616,7 +2616,7 @@ public sealed class MainViewModel : ObservableObject
         LabelDatabaseFields.Clear();
         SelectedLabelDatabaseField = null;
         SelectedExcelField = null;
-        StatusText = "Cleared label fields";
+        StatusText = "已清空标签字段";
         RaiseDatabaseFieldStateChanged();
     }
 
@@ -2643,13 +2643,13 @@ public sealed class MainViewModel : ObservableObject
         {
             if (IsExcelDataStale)
             {
-                StatusText = "Print blocked: the linked Excel file changed since it was last read. Click Update Excel first (or use Print Preview, which lets you confirm and print with the current data).";
+                StatusText = "打印受阻：自上次读取后关联的 Excel 文件已发生更改。请先点击“更新 Excel”（或使用打印预览以确认并使用当前数据打印）。";
                 return;
             }
 
             if (!string.IsNullOrWhiteSpace(DataTransformError))
             {
-                StatusText = $"Print blocked: data transform error. {DataTransformError}";
+                StatusText = $"打印受阻：数据转换错误。{DataTransformError}";
                 return;
             }
 
@@ -2691,7 +2691,7 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Print failed: {ex.Message}";
+            StatusText = $"打印失败: {ex.Message}";
             LogPrintOperation("Current row", PreviewRow is null ? 0 : 1, 0, success: false, ex.Message);
         }
     }
@@ -2702,13 +2702,13 @@ public sealed class MainViewModel : ObservableObject
         {
             if (ExcelDataView is null || ExcelDataView.Count == 0)
             {
-                StatusText = "No Excel rows to print";
+                StatusText = "没有可打印的 Excel 数据行";
                 return;
             }
 
             if (IsExcelDataStale)
             {
-                StatusText = "Print blocked: the linked Excel file changed since it was last read. Click Update Excel first (or use Print Preview, which lets you confirm and print with the current data).";
+                StatusText = "打印受阻：自上次读取后关联的 Excel 文件已发生更改。请先点击“更新 Excel”（或使用打印预览以确认并使用当前数据打印）。";
                 return;
             }
 
@@ -2719,7 +2719,7 @@ public sealed class MainViewModel : ObservableObject
                 if (!string.IsNullOrWhiteSpace(transformError))
                 {
                     DataTransformError = transformError;
-                    StatusText = $"Print blocked: data transform error. {transformError}";
+                    StatusText = $"打印受阻：数据转换错误。{transformError}";
                     return;
                 }
 
@@ -2769,7 +2769,7 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Print failed: {ex.Message}";
+            StatusText = $"打印失败: {ex.Message}";
             LogPrintOperation("All rows", ExcelDataView?.Count ?? 0, 0, success: false, ex.Message);
         }
     }
@@ -2790,7 +2790,7 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Calibration print failed: {ex.Message}";
+            StatusText = $"校准打印失败: {ex.Message}";
         }
     }
 
@@ -2866,8 +2866,8 @@ public sealed class MainViewModel : ObservableObject
 
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Chọn hình ảnh",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All Files (*.*)|*.*"
+            Title = "选择图片",
+            Filter = "图片文件 (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|所有文件 (*.*)|*.*"
         };
 
         if (dialog.ShowDialog() != true)
@@ -2890,11 +2890,11 @@ public sealed class MainViewModel : ObservableObject
                 SelectedObject.ImagePixelHeight = 0;
             }
             SelectedObject.Name = Path.GetFileNameWithoutExtension(dialog.FileName);
-            StatusText = $"Replaced image: {SelectedObject.Name}";
+            StatusText = $"已替换图片: {SelectedObject.Name}";
         }
         catch (Exception ex)
         {
-            StatusText = $"Cannot read image file: {ex.Message}";
+            StatusText = $"无法读取图片文件: {ex.Message}";
         }
     }
 
@@ -2902,8 +2902,8 @@ public sealed class MainViewModel : ObservableObject
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Chọn hình ảnh",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All Files (*.*)|*.*"
+            Title = "选择图片",
+            Filter = "图片文件 (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|所有文件 (*.*)|*.*"
         };
 
         if (dialog.ShowDialog() != true)
@@ -2918,7 +2918,7 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            StatusText = $"Cannot read image file: {ex.Message}";
+            StatusText = $"无法读取图片文件: {ex.Message}";
             return;
         }
 
@@ -2969,7 +2969,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(fieldName))
         {
-            StatusText = "Select an Excel field first";
+            StatusText = "请先选择一个 Excel 字段";
             return;
         }
 
@@ -3004,7 +3004,7 @@ public sealed class MainViewModel : ObservableObject
             : $"Field: {fieldName}";
         SelectedObject.Text = fieldName;
         SelectedObject.BindingExpression = $"{{{fieldName}}}";
-        StatusText = $"Bound selected object to {{{fieldName}}}";
+        StatusText = $"已将所选对象绑定到 {{{fieldName}}}";
         RaiseFormulaPreviewChanged();
     }
 
@@ -3025,7 +3025,7 @@ public sealed class MainViewModel : ObservableObject
         {
             SelectedObject.Name = "Text";
         }
-        StatusText = "Selected object changed to static text";
+        StatusText = "已将所选对象切换为静态文本";
         RaiseFormulaPreviewChanged();
     }
 
@@ -3033,7 +3033,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (SelectedObject is null || string.IsNullOrWhiteSpace(formula))
         {
-            StatusText = "Select an object before inserting a function";
+            StatusText = "插入公式前请先选择一个对象";
             return;
         }
 
@@ -3043,7 +3043,7 @@ public sealed class MainViewModel : ObservableObject
             SelectedObject.Text = string.Empty;
         }
 
-        StatusText = $"Inserted formula: {formula}";
+        StatusText = $"已插入公式: {formula}";
         RaiseFormulaPreviewChanged();
     }
 
@@ -3104,13 +3104,13 @@ public sealed class MainViewModel : ObservableObject
     {
         if (SelectedObject is null || FormulaBuilderParts.Count == 0)
         {
-            StatusText = "Select an object and add formula parts first";
+            StatusText = "请先选择对象并添加公式片段";
             return;
         }
 
         var expression = BuildFormulaExpression();
         InsertFunctionFormula(expression);
-        StatusText = $"Applied formula builder: {expression}";
+        StatusText = $"已应用公式生成器: {expression}";
     }
 
     private string BuildFormulaExpression()
@@ -3180,15 +3180,15 @@ public sealed class MainViewModel : ObservableObject
         DrawingTool = tool;
         DrawingCommandText = tool switch
         {
-            ObjectType.Line => "Line: specify first point",
-            ObjectType.Ellipse => "Ellipse/Circle: specify first corner",
-            _ => "Rectangle: specify first corner"
+            ObjectType.Line => "直线：请指定起点",
+            ObjectType.Ellipse => "椭圆/圆：请指定第一个角点",
+            _ => "矩形：请指定第一个角点"
         };
         StatusText = tool switch
         {
-            ObjectType.Line => "Line: click first point, move pointer, click next point or type length + Enter, Esc to cancel",
-            ObjectType.Ellipse => "Ellipse/Circle: click first corner, move pointer, click opposite corner or type width,height + Enter, Esc to cancel",
-            _ => "Rectangle: click first corner, move pointer, click opposite corner or type width,height + Enter, Esc to cancel"
+            ObjectType.Line => "直线：点击起点，移动指针并点击终点，或输入长度后按 Enter（按 Esc 取消）",
+            ObjectType.Ellipse => "椭圆/圆：点击第一个角点，移动指针并点击对角点，或输入 宽,高 后按 Enter（按 Esc 取消）",
+            _ => "矩形：点击第一个角点，移动指针并点击对角点，或输入 宽,高 后按 Enter（按 Esc 取消）"
         };
     }
 
@@ -3196,7 +3196,7 @@ public sealed class MainViewModel : ObservableObject
     {
         DrawingTool = null;
         SelectedObject = labelObject;
-        StatusText = $"Added {labelObject.Name}";
+        StatusText = $"已添加 {labelObject.Name}";
     }
 
     private void AddBarcode()
@@ -3260,7 +3260,7 @@ public sealed class MainViewModel : ObservableObject
         barcode.ZIndex = Template.Objects.Count == 0 ? 1 : Template.Objects.Max(item => item.ZIndex) + 1;
         Template.Objects.Add(barcode);
         SelectedObject = barcode;
-        StatusText = $"Added {barcode.Name}";
+        StatusText = $"已添加 {barcode.Name}";
         RecordTemplateChange();
     }
 
@@ -3269,7 +3269,7 @@ public sealed class MainViewModel : ObservableObject
         labelObject.ZIndex = Template.Objects.Count == 0 ? 1 : Template.Objects.Max(item => item.ZIndex) + 1;
         Template.Objects.Add(labelObject);
         SelectedObject = labelObject;
-        StatusText = $"Added {labelObject.Name}";
+        StatusText = $"已添加 {labelObject.Name}";
     }
 
     private void DeleteSelected()
@@ -3282,7 +3282,7 @@ public sealed class MainViewModel : ObservableObject
         var toDelete = SelectedObject;
         Template.Objects.Remove(toDelete);
         SelectedObject = null;
-        StatusText = "Deleted selected object";
+        StatusText = "已删除所选对象";
     }
 
     private void BringToFront()
@@ -3351,7 +3351,7 @@ public sealed class MainViewModel : ObservableObject
         var previousSnapshot = _undoStack.Pop();
         _redoStack.Push(currentSnapshot);
         RestoreTemplateSnapshot(previousSnapshot);
-        StatusText = "Undo";
+        StatusText = "撤销";
         RaiseHistoryCanExecuteChanged();
     }
 
@@ -3368,7 +3368,7 @@ public sealed class MainViewModel : ObservableObject
         var nextSnapshot = _redoStack.Pop();
         _undoStack.Push(currentSnapshot);
         RestoreTemplateSnapshot(nextSnapshot);
-        StatusText = "Redo";
+        StatusText = "重做";
         RaiseHistoryCanExecuteChanged();
     }
 
@@ -3837,7 +3837,7 @@ public sealed class MainViewModel : ObservableObject
                 var renderError = ValidateBarcodeCanRender(item, data, type);
                 if (renderError is not null)
                 {
-                    return $"Print blocked: row {i + 1}, {item.Name} has invalid {type} data. {renderError}";
+                    return $"打印受阻：第 {i + 1} 行“{item.Name}”的 {type} 数据无效。{renderError}";
                 }
 
                 if (item.Type == ObjectType.QRCode && item.QrSizingMode == QrSizingMode.FixedVersionAndModuleSize)
@@ -3846,7 +3846,7 @@ public sealed class MainViewModel : ObservableObject
                     var capacity = EstimateFixedQrCapacity(item.WidthMm, item.HeightMm, item.QrErrorCorrection);
                     if (byteCount > capacity)
                     {
-                        return $"Print blocked: row {i + 1}, {item.Name} has {byteCount} bytes but fixed QR {item.WidthMm:0.#}x{item.HeightMm:0.#}mm allows about {capacity}. Increase size or use Auto size.";
+                        return $"打印受阻：第 {i + 1} 行“{item.Name}”有 {byteCount} 字节，但固定尺寸二维码（{item.WidthMm:0.#}×{item.HeightMm:0.#} mm）最多约支持 {capacity} 字节。请增大二维码尺寸或改用自动尺寸。";
                     }
                 }
             }
@@ -4040,7 +4040,7 @@ public sealed class MainViewModel : ObservableObject
         SelectedObject = Template.Objects.FirstOrDefault(item => item.Id == issue.ObjectId);
         if (SelectedObject is not null)
         {
-            StatusText = $"Selected binding issue: {SelectedObject.Name}";
+            StatusText = $"已选中绑定问题对象：{SelectedObject.Name}";
         }
     }
 
@@ -4076,18 +4076,18 @@ public sealed class MainViewModel : ObservableObject
         if (missingFields.Count > 0)
         {
             return missingFields.Count == 1
-                ? "Binding is missing 1 field in the current workbook."
-                : $"Binding is missing {missingFields.Count} fields in the current workbook.";
+                ? "当前工作簿中缺少 1 个绑定字段。"
+                : $"当前工作簿中缺少 {missingFields.Count} 个绑定字段。";
         }
 
         if (errors.Count > 0)
         {
-            return "Binding has validation errors.";
+            return "绑定表达式存在校验错误。";
         }
 
         return hasPreviewRow
-            ? "Binding is linked to the current Excel preview row."
-            : "Binding is valid. Import or select an Excel row to preview output.";
+            ? "已关联到当前 Excel 预览行。"
+            : "绑定有效。导入或选择 Excel 行即可预览效果。";
     }
 
     private void RaiseFormulaPreviewChanged()
@@ -4407,8 +4407,25 @@ public sealed class MainViewModel : ObservableObject
     }
 
     private static IReadOnlyList<string> GetIndustrialFontFamilies()
-        => TextStylePickerCatalog.FilterInstalled(
-            Fonts.SystemFontFamilies.Select(font => font.Source));
+    {
+        var zhCn = System.Windows.Markup.XmlLanguage.GetLanguage("zh-cn");
+        var zhHans = System.Windows.Markup.XmlLanguage.GetLanguage("zh-hans");
+        var names = Fonts.SystemFontFamilies.Select(font =>
+        {
+            if (font.FamilyNames.TryGetValue(zhCn, out var cnName) && !string.IsNullOrWhiteSpace(cnName))
+            {
+                return cnName;
+            }
+
+            if (font.FamilyNames.TryGetValue(zhHans, out var hansName) && !string.IsNullOrWhiteSpace(hansName))
+            {
+                return hansName;
+            }
+
+            return font.Source;
+        });
+        return TextStylePickerCatalog.FilterInstalled(names);
+    }
 
     private IReadOnlyDictionary<string, string>? CreatePreviewRow(object? item)
     {
@@ -4501,7 +4518,7 @@ public sealed class MainViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(printerName))
         {
             throw new InvalidOperationException(
-                "Print preparation stopped because no verified printer queue is selected. Choose the industrial queue saved in the template before using quick print.");
+                "打印准备已中止：未选择已验证的打印机队列。请先在“打印机设置”中选择或保存打印机后再打印。");
         }
 
         // Quick print is a durable dispatch path, not a design-only preview.
@@ -4517,7 +4534,7 @@ public sealed class MainViewModel : ObservableObject
                 ? "the scene compiler did not produce a verified scene hash"
                 : effectivePlan.SceneDiagnostics;
             throw new InvalidOperationException(
-                $"Print preparation stopped because the label design is invalid ({detail}). Fix the design and try again.");
+                $"打印准备已中止：标签设计无效（{detail}）。请修正设计后再试。");
         }
 
         var preflight = _printService.ValidateRows(Template, rows, effectivePlan);

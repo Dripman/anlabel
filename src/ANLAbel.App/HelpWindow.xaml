@@ -1,7 +1,7 @@
 <Window x:Class="ANLAbel.App.HelpWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ANLAbel - Help and User Guide"
+        Title="ANLAbel - 帮助与使用指南"
         Height="700" Width="860"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppCanvasBrush}"
@@ -18,30 +18,30 @@
             <DockPanel>
                 <Border DockPanel.Dock="Top" Background="{DynamicResource AppPrimaryBrush}" Padding="16,14">
                     <StackPanel>
-                        <TextBlock x:Name="GuideTitle" Text="📖 User Guide" Foreground="White" FontWeight="Bold" FontSize="14"/>
+                        <TextBlock x:Name="GuideTitle" Text="📖 使用指南" Foreground="White" FontWeight="Bold" FontSize="14"/>
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <RadioButton x:Name="LangEn" Content="English" IsChecked="True" Foreground="White" FontSize="11" Margin="0,0,10,0" Checked="LangEn_Checked"/>
-                            <RadioButton x:Name="LangVi" Content="Tiếng Việt" Foreground="White" FontSize="11" Checked="LangVi_Checked"/>
+                            <RadioButton x:Name="LangEn" Content="简体中文" IsChecked="True" Foreground="White" FontSize="11" Margin="0,0,10,0" Checked="LangEn_Checked"/>
+                            <RadioButton x:Name="LangVi" Content="English" Foreground="White" FontSize="11" Checked="LangVi_Checked"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
                 <ListBox x:Name="NavListBox" SelectionChanged="NavListBox_SelectionChanged"
                          BorderThickness="0" Background="Transparent"
                          FontSize="12" Padding="0,4">
-                    <ListBoxItem Padding="10,7" IsSelected="True" Tag="overview">🏠 Overview</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="quickstart">⚡ Quick Start</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="ribbon">🔧 Ribbon Toolbar</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="canvas">🎨 Design Canvas</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="objects">📦 Objects</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="properties">🎛️ Properties Panel</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="barcode">📊 Barcode &amp; QR</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="binding">🔗 Data Binding</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="excel">📑 Excel Data</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="printer">🖨️ Printing</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="calibration">🎯 Calibration</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="shortcuts">⌨️ Keyboard Shortcuts</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="faq">❓ FAQ</ListBoxItem>
-                    <ListBoxItem Padding="10,7" Tag="about">ℹ️ About</ListBoxItem>
+                    <ListBoxItem Padding="10,7" IsSelected="True" Tag="overview">🏠 概览</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="quickstart">⚡ 快速入门</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="ribbon">🔧 功能区工具栏</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="canvas">🎨 设计画布</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="objects">📦 标签对象</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="properties">🎛️ 属性面板</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="barcode">📊 条形码与二维码</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="binding">🔗 数据绑定</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="excel">📑 Excel 数据</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="printer">🖨️ 打印设置</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="calibration">🎯 打印校准</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="shortcuts">⌨️ 快捷键</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="faq">❓ 常见问题</ListBoxItem>
+                    <ListBoxItem Padding="10,7" Tag="about">ℹ️ 关于</ListBoxItem>
                 </ListBox>
             </DockPanel>
         </Border>

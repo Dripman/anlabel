@@ -23,8 +23,8 @@ public partial class ExcelImportWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Import Excel or CSV data",
-            Filter = "Data files (*.xlsx;*.xlsm;*.csv)|*.xlsx;*.xlsm;*.csv|Excel Workbook (*.xlsx;*.xlsm)|*.xlsx;*.xlsm|CSV files (*.csv)|*.csv|All files (*.*)|*.*"
+            Title = "导入 Excel 或 CSV 数据",
+            Filter = "数据文件 (*.xlsx;*.xlsm;*.csv)|*.xlsx;*.xlsm;*.csv|Excel 工作簿 (*.xlsx;*.xlsm)|*.xlsx;*.xlsm|CSV 文件 (*.csv)|*.csv|所有文件 (*.*)|*.*"
         };
 
         if (dialog.ShowDialog(this) != true)
@@ -102,7 +102,7 @@ public partial class ExcelImportWindow : Window
         }
         catch (IOException ex)
         {
-            MessageBox.Show(this, $"Cannot read the Excel file. Close it in Excel and try again.\n\n{ex.Message}", "Import failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, $"无法读取 Excel 文件。请先在 Excel 中关闭该文件后重试。\n\n{ex.Message}", "导入失败", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (TimeoutException)
         {
@@ -111,14 +111,14 @@ public partial class ExcelImportWindow : Window
             // stuck — reported on a weak machine even after switching to ExcelDataReader.
             MessageBox.Show(
                 this,
-                "Reading this Excel file is taking too long and was stopped automatically. This can happen on an older or busy computer. Try again, close other programs first, or try a smaller/simpler file.",
-                "Import timed out",
+                "读取此 Excel 文件耗时过长，已自动中止。在性能较弱或负载较高的电脑上可能发生此情况。请关闭其他程序后重试，或尝试较小的文件。",
+                "导入超时",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Import failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "导入失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

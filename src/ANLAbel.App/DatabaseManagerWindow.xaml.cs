@@ -69,8 +69,8 @@ public partial class DatabaseManagerWindow : Window
         }
 
         UsedByCurrentTemplateText.Text = string.Equals(_viewModel.Template.DatabaseConfig.DataSourceId, source.Id, StringComparison.OrdinalIgnoreCase)
-            ? "Yes — the template currently open in the designer uses this source."
-            : "No — the template currently open in the designer does not reference this source.";
+            ? "是 — 当前设计器中打开的模板正在使用此数据源。"
+            : "否 — 当前设计器中打开的模板未引用此数据源。";
     }
 
     private void NameTextBox_LostFocus(object sender, RoutedEventArgs e)
@@ -141,12 +141,12 @@ public partial class DatabaseManagerWindow : Window
             SheetComboBox.ItemsSource = sheets;
             SheetComboBox.Text = sheets.Contains(source.SheetName) ? source.SheetName : sheets.FirstOrDefault() ?? string.Empty;
             TestResultText.Foreground = System.Windows.Media.Brushes.DarkGreen;
-            TestResultText.Text = $"Found {sheets.Count} sheet(s).";
+            TestResultText.Text = $"找到 {sheets.Count} 个工作表。";
         }
         catch (Exception ex)
         {
             TestResultText.Foreground = System.Windows.Media.Brushes.Firebrick;
-            TestResultText.Text = $"Could not read sheets: {ex.Message}";
+            TestResultText.Text = $"无法读取工作表: {ex.Message}";
         }
         finally
         {
@@ -190,13 +190,13 @@ public partial class DatabaseManagerWindow : Window
             PreviewDataGrid.ItemsSource = table.DefaultView;
             PreviewDataGrid.Visibility = Visibility.Visible;
             TestResultText.Foreground = System.Windows.Media.Brushes.DarkGreen;
-            TestResultText.Text = $"Preview loaded: {table.Rows.Count} row(s), {table.Columns.Count} column(s).";
+            TestResultText.Text = $"预览已加载: {table.Rows.Count} 行，{table.Columns.Count} 列。";
         }
         catch (Exception ex)
         {
             PreviewDataGrid.Visibility = Visibility.Collapsed;
             TestResultText.Foreground = System.Windows.Media.Brushes.Firebrick;
-            TestResultText.Text = $"Could not load preview: {ex.Message}";
+            TestResultText.Text = $"无法加载预览: {ex.Message}";
         }
         finally
         {
@@ -239,13 +239,13 @@ public partial class DatabaseManagerWindow : Window
 
         var isUsedByCurrent = string.Equals(_viewModel.Template.DatabaseConfig.DataSourceId, source.Id, StringComparison.OrdinalIgnoreCase);
         var usageNote = isUsedByCurrent
-            ? "\n\nThe template currently open in the designer uses this source — it will fall back to its own file path after removal."
-            : "\n\nAny template referencing this source will fall back to its own file path after removal.";
+            ? "\n\n当前设计器中打开的模板正在使用此数据源 — 移除后将回退到模板自身的文件路径。"
+            : "\n\n任何引用此数据源的模板在移除后都将回退到各自的文件路径。";
 
         var confirmed = MessageBox.Show(
             this,
-            $"Remove the shared data source \"{source.DisplayName}\"?{usageNote}",
-            "Remove Data Source",
+            $"确定要移除共享数据源“{source.DisplayName}”吗？{usageNote}",
+            "移除数据源",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning) == MessageBoxResult.Yes;
         if (!confirmed)
@@ -272,7 +272,7 @@ public partial class DatabaseManagerWindow : Window
 
         if (candidates.Length == 0)
         {
-            MessageBox.Show(this, "No orphaned data sources found (missing file, unused for 30+ days).", "Clean Up", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "未发现失效的共享数据源（文件缺失且超过 30 天未使用）。", "清理数据源", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 

@@ -27,7 +27,7 @@ public partial class ExcelHeaderRowWindow : Window
     {
         if (PreviewGrid.SelectedItem is not PreviewRowItem item)
         {
-            MessageBox.Show(this, "Please select the row that contains column headers.", "Excel import", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "请选择包含列标题的行。", "导入 Excel", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

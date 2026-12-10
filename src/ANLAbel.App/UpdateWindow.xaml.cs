@@ -37,12 +37,12 @@ public partial class UpdateWindow : Window
     {
         CheckAgainButton.IsEnabled = false;
         InstallButton.IsEnabled = false;
-        LatestVersionText.Text = "Đang kiểm tra...";
+        LatestVersionText.Text = "正在检查...";
         ReleaseDateText.Text = string.Empty;
-        ReleaseNotesText.Text = "Đang tải thông tin bản phát hành từ GitHub...";
+        ReleaseNotesText.Text = "正在从 GitHub 获取发行说明...";
         DownloadProgressSection.Visibility = Visibility.Collapsed;
 
-        SetStatusBadge("Đang kiểm tra...", "#1464D2", "#EAF3FF", "#B7D7FF");
+        SetStatusBadge("正在检查...", "#1464D2", "#EAF3FF", "#B7D7FF");
 
         _checkResult = await _updateService.CheckForUpdatesAsync(_currentVersion);
 
@@ -53,14 +53,14 @@ public partial class UpdateWindow : Window
             LatestVersionText.Text = $"v{release.VersionString}";
             if (release.PublishedAt is { } pub)
             {
-                ReleaseDateText.Text = $"Phát hành: {pub.ToLocalTime():dd/MM/yyyy HH:mm}";
+                ReleaseDateText.Text = $"发布时间: {pub.ToLocalTime():yyyy-MM-dd HH:mm}";
             }
 
             ReleaseNotesText.Text = string.IsNullOrWhiteSpace(release.ReleaseNotes)
-                ? (string.IsNullOrWhiteSpace(release.Title) ? "Không có mô tả chi tiết." : release.Title)
+                ? (string.IsNullOrWhiteSpace(release.Title) ? "暂无详细更新说明。" : release.Title)
                 : release.ReleaseNotes;
 
-            SetStatusBadge("Có bản mới!", "#059669", "#ECFDF5", "#A7F3D0");
+            SetStatusBadge("发现新版本!", "#059669", "#ECFDF5", "#A7F3D0");
             InstallButton.IsEnabled = true;
         }
         else if (_checkResult.Status == UpdateStatus.UpToDate)
@@ -69,25 +69,25 @@ public partial class UpdateWindow : Window
             LatestVersionText.Text = $"v{releaseVer}";
             if (_checkResult.LatestRelease?.PublishedAt is { } pub)
             {
-                ReleaseDateText.Text = $"Phát hành: {pub.ToLocalTime():dd/MM/yyyy HH:mm}";
+                ReleaseDateText.Text = $"发布时间: {pub.ToLocalTime():yyyy-MM-dd HH:mm}";
             }
 
-            ReleaseNotesText.Text = $"Bạn đang sử dụng phiên bản mới nhất của ANLAbel (v{_currentVersion}). Không có bản cập nhật nào mới hơn.";
-            SetStatusBadge("Đã mới nhất", "#0284C7", "#F0F9FF", "#BAE6FD");
+            ReleaseNotesText.Text = $"您当前使用的已是最新版本的 ANLAbel (v{_currentVersion})，暂无可用更新。";
+            SetStatusBadge("已是最新", "#0284C7", "#F0F9FF", "#BAE6FD");
             InstallButton.IsEnabled = false;
         }
         else if (_checkResult.Status == UpdateStatus.Offline)
         {
-            LatestVersionText.Text = "Không có kết nối mạng";
-            ReleaseNotesText.Text = "Không thể kết nối đến máy chủ GitHub. Vui lòng kiểm tra lại kết nối mạng Internet của bạn và thử lại.";
-            SetStatusBadge("Không có mạng", "#D97706", "#FFFBEB", "#FDE68A");
+            LatestVersionText.Text = "无网络连接";
+            ReleaseNotesText.Text = "无法连接到 GitHub 服务器，请检查您的网络连接后重试。";
+            SetStatusBadge("离线", "#D97706", "#FFFBEB", "#FDE68A");
             InstallButton.IsEnabled = false;
         }
         else
         {
-            LatestVersionText.Text = "Không thể kiểm tra";
-            ReleaseNotesText.Text = _checkResult.ErrorMessage ?? "Đã xảy ra lỗi khi kiểm tra bản cập nhật từ GitHub. Vui lòng thử lại sau hoặc mở trang phát hành trên trình duyệt.";
-            SetStatusBadge("Lỗi kiểm tra", "#DC2626", "#FEF2F2", "#FECACA");
+            LatestVersionText.Text = "检查失败";
+            ReleaseNotesText.Text = _checkResult.ErrorMessage ?? "从 GitHub 检查更新时发生错误，请稍后重试或在浏览器中打开发行页面。";
+            SetStatusBadge("检查出错", "#DC2626", "#FEF2F2", "#FECACA");
             InstallButton.IsEnabled = false;
         }
     }
@@ -108,8 +108,8 @@ public partial class UpdateWindow : Window
         if (asset is null || string.IsNullOrWhiteSpace(asset.DownloadUrl))
         {
             var result = MessageBox.Show(
-                "Không tìm thấy gói cài đặt tự động (.exe) trong bản phát hành này.\nBạn có muốn mở trang GitHub để tải thủ công không?",
-                "Tải bản cập nhật",
+                "此发行版本中未找到自动安装包 (.exe)。\n是否打开 GitHub 页面手动下载？",
+                "下载更新",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Information);
 
@@ -126,8 +126,8 @@ public partial class UpdateWindow : Window
         DownloadProgressSection.Visibility = Visibility.Visible;
         DownloadProgressBar.Value = 0;
         ProgressPercentText.Text = "0%";
-        ProgressStatusText.Text = $"Đang tải {asset.Name}...";
-        ProgressDetailText.Text = $"Kích thước: {asset.FormattedSize}";
+        ProgressStatusText.Text = $"正在下载 {asset.Name}...";
+        ProgressDetailText.Text = $"文件大小: {asset.FormattedSize}";
 
         _downloadCts = new CancellationTokenSource();
 
@@ -144,12 +144,12 @@ public partial class UpdateWindow : Window
         {
             var filePath = await _updateService.DownloadUpdateAsync(asset, progress, _downloadCts.Token);
 
-            ProgressStatusText.Text = "Tải hoàn tất! Đang khởi động trình cài đặt...";
+            ProgressStatusText.Text = "下载完成！正在启动安装程序...";
             ProgressPercentText.Text = "100%";
 
             var confirm = MessageBox.Show(
-                $"Bản cập nhật đã được tải về thành công ({asset.Name}).\n\nỨng dụng sẽ đóng lại để thực hiện cài đặt phiên bản mới. Bạn có muốn tiếp tục không?",
-                "Cập nhật ANLAbel",
+                $"更新包已成功下载 ({asset.Name})。\n\n应用程序将关闭以安装新版本，是否继续？",
+                "更新 ANLAbel",
                 MessageBoxButton.OKCancel,
                 MessageBoxImage.Question);
 
@@ -158,8 +158,8 @@ public partial class UpdateWindow : Window
                 if (!AppUpdateService.LaunchInstaller(filePath, closeAppOnLaunch: true))
                 {
                     MessageBox.Show(
-                        $"Không thể tự động chạy bộ cài đặt tại:\n{filePath}\n\nVui lòng mở file trên để cài đặt thủ công.",
-                        "Lỗi khởi chạy cài đặt",
+                        $"无法自动启动安装程序：\n{filePath}\n\n请手动打开该文件进行安装。",
+                        "启动安装程序失败",
                         MessageBoxButton.OK,
                         MessageBoxImage.Warning);
                 }
@@ -173,22 +173,22 @@ public partial class UpdateWindow : Window
         }
         catch (OperationCanceledException)
         {
-            ProgressStatusText.Text = "Đã hủy tải bản cập nhật.";
+            ProgressStatusText.Text = "已取消下载更新。";
             CloseButton.IsEnabled = true;
             InstallButton.IsEnabled = true;
             CheckAgainButton.IsEnabled = true;
         }
         catch (Exception ex)
         {
-            ProgressStatusText.Text = "Tải bản cập nhật thất bại.";
+            ProgressStatusText.Text = "下载更新失败。";
             ProgressDetailText.Text = ex.Message;
             CloseButton.IsEnabled = true;
             InstallButton.IsEnabled = true;
             CheckAgainButton.IsEnabled = true;
 
             var result = MessageBox.Show(
-                $"Không thể tải bản cập nhật: {ex.Message}\n\nBạn có muốn mở trang GitHub để tải trực tiếp từ trình duyệt không?",
-                "Lỗi tải cập nhật",
+                $"无法下载更新: {ex.Message}\n\n是否打开 GitHub 页面从浏览器直接下载？",
+                "下载更新出错",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Error);
 

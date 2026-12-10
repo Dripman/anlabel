@@ -26,14 +26,14 @@ public partial class DataSourceCleanupWindow : Window
         var selected = rows.Where(row => row.IsSelected).ToArray();
         if (selected.Length == 0)
         {
-            MessageBox.Show(this, "No sources are selected.", "Clean Up", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "未选择任何数据源。", "清理数据源", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         var confirmed = MessageBox.Show(
             this,
-            $"Remove {selected.Length} data source(s) from the registry? This cannot be undone.",
-            "Clean Up",
+            $"确定要从注册表中移除选中的 {selected.Length} 个数据源吗？此操作无法撤销。",
+            "清理数据源",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning) == MessageBoxResult.Yes;
         if (!confirmed)
@@ -61,8 +61,8 @@ public partial class DataSourceCleanupWindow : Window
             Source = source;
             DisplayName = source.DisplayName;
             var lastUsedText = source.LastUsedUtc is { } lastUsed
-                ? $"last used {lastUsed.ToLocalTime():yyyy-MM-dd}"
-                : "never used";
+                ? $"上次使用 {lastUsed.ToLocalTime():yyyy-MM-dd}"
+                : "从未使用";
             DetailText = $"{source.FilePath} — {lastUsedText}";
         }
 

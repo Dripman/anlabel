@@ -1,6 +1,8 @@
+using System.IO;
+using System.Threading.Tasks;
 using System.Windows;
-#if TRIAL_BUILD
 using System.Windows.Threading;
+#if TRIAL_BUILD
 using ANLAbel.App.Services;
 #endif
 
@@ -15,6 +17,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        RegisterGlobalExceptionHandlers();
         base.OnStartup(e);
 #if TRIAL_BUILD
         var result = _trialService.Check();
@@ -110,8 +113,57 @@ public partial class App : Application
 
     private static void ShowBlockedMessage(TrialCheckResult result)
     {
-        var message = result.ErrorMessage ?? "ANLAbel không thể xác minh trạng thái bản quyền an toàn.";
-        MessageBox.Show(message, "ANLAbel — Bản quyền", MessageBoxButton.OK, MessageBoxImage.Stop);
+        var message = result.ErrorMessage ?? "ANLAbel 无法安全验证授权状态。";
+        MessageBox.Show(message, "ANLAbel — 授权", MessageBoxButton.OK, MessageBoxImage.Stop);
     }
 #endif
+
+    private void RegisterGlobalExceptionHandlers()
+    {
+        DispatcherUnhandledException += (_, args) =>
+        {
+            var logPath = WriteCrashLog("DispatcherUnhandledException", args.Exception);
+            args.Handled = true;
+            var locationNote = string.IsNullOrWhiteSpace(logPath) ? string.Empty : $"\n\n日志已保存至：{logPath}";
+            MessageBox.Show(
+                $"操作过程中发生未处理的异常，已拦截以防止程序闪退：\n\n{args.Exception.Message}{locationNote}",
+                "ANLAbel - 异常保护",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex)
+            {
+                WriteCrashLog("AppDomain.UnhandledException", ex);
+            }
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, args) =>
+        {
+            WriteCrashLog("TaskScheduler.UnobservedTaskException", args.Exception);
+            args.SetObserved();
+        };
+    }
+
+    private static string? WriteCrashLog(string source, Exception ex)
+    {
+        try
+        {
+            var dir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "ANLAbel",
+                "logs");
+            Directory.CreateDirectory(dir);
+            var logPath = Path.Combine(dir, "crash.log");
+            var entry = $"[{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}] {source}{Environment.NewLine}{ex}{Environment.NewLine}{new string('-', 60)}{Environment.NewLine}";
+            File.AppendAllText(logPath, entry);
+            return logPath;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }

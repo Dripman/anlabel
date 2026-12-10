@@ -30,9 +30,9 @@ public partial class TemplateRevisionWindow : Window
     {
         if (string.IsNullOrWhiteSpace(_filePath))
         {
-            StatusText.Text = "Save the current template first; an untitled document has no revision history.";
+            StatusText.Text = "请先保存当前模板；未命名的文档暂无修订历史记录。";
             RevisionGrid.ItemsSource = Array.Empty<ProjectRevisionEntry>();
-            DiffTextBox.Text = "No committed primary/backup pair is available.";
+            DiffTextBox.Text = "暂无可用的主文件/备份对比记录。";
             RestoreButton.IsEnabled = false;
             return;
         }
@@ -48,22 +48,22 @@ public partial class TemplateRevisionWindow : Window
             DiffTextBox.Text = diff.DetailsText
                 + Environment.NewLine
                 + Environment.NewLine
-                + $"Primary hash: {FormatHash(diff.PrimaryHash)}"
+                + $"主文件哈希: {FormatHash(diff.PrimaryHash)}"
                 + Environment.NewLine
-                + $"Backup hash: {FormatHash(diff.BackupHash)}"
+                + $"备份哈希: {FormatHash(diff.BackupHash)}"
                 + Environment.NewLine
                 + Environment.NewLine
-                + $"Archive audit events: {audit.Count}"
+                + $"归档审计事件数: {audit.Count}"
                 + (latestAudit is null
                     ? string.Empty
-                    : Environment.NewLine + $"Latest: {latestAudit.Event} at {latestAudit.TimestampUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss}");
-            StatusText.Text = $"{entries.Count} committed revisions inspected for {Path.GetFileName(_filePath)}.";
+                    : Environment.NewLine + $"最近事件: {latestAudit.Event} ({latestAudit.TimestampUtc.ToLocalTime():yyyy-MM-dd HH:mm:ss})");
+            StatusText.Text = $"已检查 {Path.GetFileName(_filePath)} 的 {entries.Count} 条已提交修订记录。";
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            StatusText.Text = $"Revision inspection failed: {exception.Message}";
+            StatusText.Text = $"修订检查失败: {exception.Message}";
             RevisionGrid.ItemsSource = Array.Empty<ProjectRevisionEntry>();
-            DiffTextBox.Text = $"Diff inspection failed: {exception.Message}";
+            DiffTextBox.Text = $"差异检查失败: {exception.Message}";
         }
         finally
         {
@@ -98,8 +98,8 @@ public partial class TemplateRevisionWindow : Window
 
         var confirmation = MessageBox.Show(
             this,
-            "Restore the validated revision as the current template? The current primary will be moved into the backup slot and archived, and the open document will be reloaded. Unsaved edits in the current document will be discarded.",
-            "Confirm template rollback",
+            "确定要将所选已校验的修订恢复为当前模板吗？当前主文件将移至备份槽位并归档，且当前打开的文档会重新加载，未保存的修改将被丢弃。",
+            "确认模板回滚",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
         if (confirmation != MessageBoxResult.Yes)
@@ -113,13 +113,13 @@ public partial class TemplateRevisionWindow : Window
             var result = await _revisionService.RestoreRevisionAsync(_filePath, selected.Path);
             await _viewModel.OpenAsync(_filePath);
             await _viewModel.RefreshPrinterQueueStatusAsync();
-            StatusText.Text = $"Restored {result.TemplateName} from the validated revision. The previous primary is retained as backup and archive.";
+            StatusText.Text = $"已从所选修订恢复 {result.TemplateName}。原主文件已保留为备份和归档。";
             await RefreshAsync();
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            StatusText.Text = $"Rollback failed: {exception.Message}";
-            MessageBox.Show(this, exception.Message, "Rollback failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            StatusText.Text = $"回滚失败: {exception.Message}";
+            MessageBox.Show(this, exception.Message, "回滚失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -133,5 +133,5 @@ public partial class TemplateRevisionWindow : Window
     }
 
     private static string FormatHash(string hash)
-        => string.IsNullOrWhiteSpace(hash) ? "unavailable" : hash;
+        => string.IsNullOrWhiteSpace(hash) ? "不可用" : hash;
 }

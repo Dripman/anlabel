@@ -217,8 +217,8 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(
                 this,
-                "The approved job has no valid manifest and cannot open a guarded preview.",
-                "Print Center",
+                "该已批准作业没有有效清单，无法打开受保护的预览。",
+                "打印中心",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
             return;
@@ -235,7 +235,7 @@ public partial class MainWindow : Window
             var report = _viewModel.PrintRecoveryReport;
             if (!report.HasPendingJobs && !report.RequiresRepair)
             {
-                MessageBox.Show(this, report.UserFacingSummary, "Print recovery", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, report.UserFacingSummary, "打印恢复", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -245,8 +245,8 @@ public partial class MainWindow : Window
             {
                 var queryChoice = MessageBox.Show(
                     this,
-                    $"A safe printer/job identity is available for {queueCandidate.JobId}. Query the queue now?\n\nThis only reads spooler status and never retries the print.",
-                    "Query print queue",
+                    $"作业 {queueCandidate.JobId} 具有安全的打印机/作业标识。是否立即查询队列？\n\n此操作仅读取假脱机状态，绝不会重试打印。",
+                    "查询打印队列",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
                 if (queryChoice == MessageBoxResult.Yes)
@@ -255,7 +255,7 @@ public partial class MainWindow : Window
                     MessageBox.Show(
                         this,
                         reconciliation.Summary,
-                        "Queue reconciliation",
+                        "队列核对",
                         MessageBoxButton.OK,
                         reconciliation.Outcome == ANLAbel.Data.PrintLogs.PrintJobReconciliationOutcome.QueueObserved
                             ? MessageBoxImage.Information
@@ -270,7 +270,7 @@ public partial class MainWindow : Window
             }
 
             var details = report.Candidates.Count == 0
-                ? "No complete job record is available."
+                ? "没有可用的完整作业记录。"
                 : string.Join(
                     Environment.NewLine,
                     report.Candidates.Select(candidate =>
@@ -278,13 +278,13 @@ public partial class MainWindow : Window
             var message = $"{report.UserFacingSummary}\n\n{details}";
             if (report.StoreDiagnostics.Count > 0)
             {
-                message += $"\n\nDiagnostics:\n{string.Join(Environment.NewLine, report.StoreDiagnostics)}";
+                message += $"\n\n诊断信息：\n{string.Join(Environment.NewLine, report.StoreDiagnostics)}";
             }
 
             MessageBox.Show(
                 this,
-                message + "\n\nDo not retry automatically until the queue/job identity has been reconciled.",
-                "Print recovery review",
+                message + "\n\n在核对队列/作业标识之前，请勿自动重试。",
+                "打印恢复复核",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
 
@@ -295,7 +295,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Print recovery", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ex.Message, "打印恢复", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -303,59 +303,59 @@ public partial class MainWindow : Window
     {
         var acknowledge = MessageBox.Show(
             this,
-            $"Acknowledge {candidate.JobId} as reviewed?\n\nThis records an operator decision only; it does not mark the label printed.",
-            "Acknowledge print job",
+            $"是否将 {candidate.JobId} 确认为“已复核”？\n\n这仅记录操作员决策，不会将标签标记为已打印。",
+            "确认打印作业",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
         if (acknowledge == MessageBoxResult.Yes)
         {
             var result = await _viewModel.AcknowledgePrintJobAsync(candidate.JobId);
-            MessageBox.Show(this, result.Summary, "Print recovery", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, result.Summary, "打印恢复", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         var voidChoice = MessageBox.Show(
             this,
-            $"Void {candidate.JobId} in the durable history?\n\nNo printer command is sent, and the event history is retained.",
-            "Void uncertain print job",
+            $"是否在持久化历史中作废 {candidate.JobId}？\n\n不会向打印机发送任何命令，事件历史将被保留。",
+            "作废不确定打印作业",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
         if (voidChoice == MessageBoxResult.Yes)
         {
             var result = await _viewModel.VoidPrintJobAsync(candidate.JobId);
-            MessageBox.Show(this, result.Summary, "Print recovery", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, result.Summary, "打印恢复", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         var reprintChoice = MessageBox.Show(
             this,
-            $"Create a linked reprint request for {candidate.JobId}?\n\nA new Created job is recorded for review, but it is not prepared or dispatched automatically.",
-            "Request linked reprint",
+            $"是否为 {candidate.JobId} 创建关联补打申请？\n\n系统将记录一个待复核的新建作业，但不会自动准备或下发打印。",
+            "申请关联补打",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
         if (reprintChoice == MessageBoxResult.Yes)
         {
             var result = await _viewModel.RequestPrintJobReprintAsync(candidate.JobId);
-            MessageBox.Show(this, result.Summary, "Print recovery", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, result.Summary, "打印恢复", MessageBoxButton.OK, MessageBoxImage.Information);
 
             if (result.RelatedEvent?.Manifest is { } manifest)
             {
                 var approveChoice = MessageBox.Show(
                     this,
-                    $"Review manifest {manifest.Fingerprint} for the linked child?\n\nApproval only records explicit operator consent. It does not print until the current template/data are matched and dispatched separately.",
-                    "Approve linked reprint",
+                    $"是否核对关联子作业的清单 {manifest.Fingerprint}？\n\n批准仅记录操作员的明确同意，需在模板/数据匹配后单独下发才会打印。",
+                    "批准关联补打",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
                 if (approveChoice == MessageBoxResult.Yes)
                 {
                     var approval = await _viewModel.ApprovePrintJobReprintAsync(result.RelatedJobId, manifest);
-                    MessageBox.Show(this, approval.Summary, "Print recovery", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(this, approval.Summary, "打印恢复", MessageBoxButton.OK, MessageBoxImage.Information);
                     if (approval.Succeeded && approval.Event?.Manifest is { } approvedManifest)
                     {
                         var openChoice = MessageBox.Show(
                             this,
-                            "Open Print Preview to select the exact source rows for this approved child? The manifest guard will block any changed template/data.",
-                            "Choose reprint rows",
+                            "是否打开打印预览以选择此已批准子作业的具体数据行？清单校验将拦截任何已变更的模板或数据。",
+                            "选择补打行",
                             MessageBoxButton.YesNo,
                             MessageBoxImage.Question);
                         if (openChoice == MessageBoxResult.Yes)
@@ -749,8 +749,8 @@ public partial class MainWindow : Window
         {
             var dialog = new SaveFileDialog
             {
-                Title = "Save ANLAbel template",
-                Filter = "ANLAbel Template (*.anlabel)|*.anlabel|JSON (*.json)|*.json",
+                Title = "保存 ANLAbel 模板",
+                Filter = "ANLAbel 模板 (*.anlabel)|*.anlabel|JSON 文件 (*.json)|*.json",
                 DefaultExt = ".anlabel",
                 AddExtension = true,
                 FileName = $"{_viewModel.Template.Name}.anlabel"
@@ -770,7 +770,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Save failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "保存失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -778,8 +778,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Open ANLAbel template",
-            Filter = "ANLAbel Template (*.anlabel)|*.anlabel|JSON (*.json)|*.json|All files (*.*)|*.*"
+            Title = "打开 ANLAbel 模板",
+            Filter = "ANLAbel 模板 (*.anlabel)|*.anlabel|JSON 文件 (*.json)|*.json|所有文件 (*.*)|*.*"
         };
 
         if (dialog.ShowDialog(this) != true)
@@ -796,15 +796,15 @@ public partial class MainWindow : Window
                 var backupPath = loadResult.BackupPath ?? $"{dialog.FileName}.bak";
                 MessageBox.Show(
                     this,
-                    $"The selected template could not be read, so ANLAbel opened its last known-good backup.\n\nBackup: {backupPath}\n\nThe original file was not overwritten. Use Save As to create a new template after reviewing it.",
-                    "Template recovered",
+                    $"所选模板无法读取，ANLAbel 已自动打开最近一次已知正常的备份。\n\n备份路径：{backupPath}\n\n原文件未被覆盖。检查无误后请使用“另存为”创建新模板。",
+                    "模板已从备份恢复",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Open failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "打开失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -819,8 +819,8 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(
                 this,
-                "Save the current template first. Revision history is available for committed files only.",
-                "Revision history",
+                "请先保存当前模板。仅已保存的文件支持查看修订历史。",
+                "修订历史",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;
@@ -881,7 +881,7 @@ public partial class MainWindow : Window
 
     private void DocumentWorkflow_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_viewModel.CurrentFilePath)) { MessageBox.Show(this, "Save the template first. Workflow audit is local to a committed file.", "Document Workflow", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+        if (string.IsNullOrWhiteSpace(_viewModel.CurrentFilePath)) { MessageBox.Show(this, "请先保存模板。工作流审计仅针对本地已保存的文件。", "文档审批流程", MessageBoxButton.OK, MessageBoxImage.Information); return; }
         if (_documentWorkflowWindow is { IsVisible: true }) { _documentWorkflowWindow.Activate(); return; }
         var workflow = new DocumentWorkflowWindow(_viewModel) { Owner = this };
         workflow.Closed += (_, _) => _documentWorkflowWindow = null; _documentWorkflowWindow = workflow; workflow.Show();
@@ -918,15 +918,15 @@ public partial class MainWindow : Window
     private async Task OpenLibraryDocumentAsync(string filePath)
     {
         try { await _viewModel.OpenAsync(filePath); await _viewModel.RefreshPrinterQueueStatusAsync(); _documentLibraryWindow?.Activate(); }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Open failed", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex) { MessageBox.Show(this, ex.Message, "打开失败", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 
     private async void ExportPrintHistory_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new SaveFileDialog
         {
-            Title = "Export print history to Excel",
-            Filter = "Excel Workbook (*.xlsx)|*.xlsx",
+            Title = "导出打印历史到 Excel",
+            Filter = "Excel 工作簿 (*.xlsx)|*.xlsx",
             FileName = $"print-history-{DateTime.Now:yyyy-MM-dd}.xlsx"
         };
 
@@ -941,8 +941,8 @@ public partial class MainWindow : Window
             await _viewModel.PrintLogService.ExportToExcelAsync(dialog.FileName);
             var openReport = MessageBox.Show(
                 this,
-                $"Exported to {dialog.FileName}.\n\nOpen it now?",
-                "Export complete",
+                $"已导出至 {dialog.FileName}。\n\n是否立即打开？",
+                "导出完成",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Information) == MessageBoxResult.Yes;
             if (openReport)
@@ -956,7 +956,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Export failed", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "导出失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -990,7 +990,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Template Library", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, ex.Message, "标签模板库", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -998,8 +998,8 @@ public partial class MainWindow : Window
     {
         var confirmed = MessageBox.Show(
             this,
-            "Remove the Excel link from this template?\n\nObjects keep their field bindings but will show placeholders until you import data again.",
-            "Unlink Excel",
+            "确定要移除此模板的 Excel 关联吗？\n\n对象将保留字段绑定关系，但会显示占位符，直到您重新导入数据。",
+            "取消关联 Excel",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question) == MessageBoxResult.Yes;
         if (confirmed)
@@ -1026,7 +1026,7 @@ public partial class MainWindow : Window
         var validationError = _viewModel.ValidatePrintPreviewContent();
         if (validationError is not null)
         {
-            MessageBox.Show(this, validationError, "Preview blocked", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, validationError, "预览受阻", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -1039,7 +1039,7 @@ public partial class MainWindow : Window
         {
             if (!_viewModel.TryBuildPrintPreviewRows(out var preparedRows, out var transformError))
             {
-                MessageBox.Show(this, $"Print Preview is blocked: data transform error. {transformError}", "Preview blocked", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, $"打印预览受阻：数据转换错误。{transformError}", "预览受阻", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -1051,8 +1051,8 @@ public partial class MainWindow : Window
             System.Diagnostics.Debug.WriteLine($"Print preview open error: {ex}");
             MessageBox.Show(
                 this,
-                $"Print Preview could not be opened. {ex.Message}",
-                "Preview unavailable",
+                $"无法打开打印预览。{ex.Message}",
+                "预览不可用",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
@@ -1062,8 +1062,8 @@ public partial class MainWindow : Window
     {
         var choice = MessageBox.Show(
             this,
-            $"{_viewModel.PrinterQueueStatusMessage}\n\nOpen Printer Setup now to choose a verified queue?",
-            "Printer queue unavailable",
+            $"{_viewModel.PrinterQueueStatusMessage}\n\n是否立即打开“打印机设置”选择已验证的队列？",
+            "打印机队列不可用",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
         if (choice != MessageBoxResult.Yes)
@@ -1082,7 +1082,7 @@ public partial class MainWindow : Window
             var printers = _viewModel.GetInstalledPrinters();
             if (printers.Count == 0)
             {
-                MessageBox.Show(this, "No Windows printers were found.", "Printer setup", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(this, "未检测到任何 Windows 打印机。", "打印机设置", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -1094,7 +1094,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"Cannot read installed printers.\n\n{ex.Message}", "Printer setup", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, $"无法读取已安装的打印机。\n\n{ex.Message}", "打印机设置", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

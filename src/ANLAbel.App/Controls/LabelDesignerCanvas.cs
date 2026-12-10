@@ -161,17 +161,17 @@ public sealed class LabelDesignerCanvas : Canvas
         LostKeyboardFocus += CanvasLostKeyboardFocus;
         _snapMenuItem = new MenuItem
         {
-            Header = "Snap to objects",
+            Header = "对齐到对象",
             IsCheckable = true
         };
         _snapMenuItem.Click += (_, _) => IsSnapToObjectsEnabled = _snapMenuItem.IsChecked;
         _snapGridMenuItem = new MenuItem
         {
-            Header = "Snap to grid",
+            Header = "对齐到网格",
             IsCheckable = true
         };
         _snapGridMenuItem.Click += (_, _) => IsSnapToGridEnabled = _snapGridMenuItem.IsChecked;
-        _gridStepMenuItem = new MenuItem { Header = "Grid step" };
+        _gridStepMenuItem = new MenuItem { Header = "网格步长" };
         foreach (var step in new[] { 0.5, 1.0, 2.0, 5.0, 10.0 })
         {
             var stepItem = new MenuItem
@@ -192,17 +192,17 @@ public sealed class LabelDesignerCanvas : Canvas
         }
         _pointerTelemetryMenuItem = new MenuItem
         {
-            Header = "Show pointer performance",
+            Header = "显示指针性能指标",
             IsCheckable = true,
-            ToolTip = "Show opt-in P95/max drag-frame telemetry on the canvas"
+            ToolTip = "在画布上显示可选的 P95/最大拖拽帧耗时遥测"
         };
         _pointerTelemetryMenuItem.Click += (_, _) => ShowPointerTelemetry = _pointerTelemetryMenuItem.IsChecked;
-        _guidesMenuItem = new MenuItem { Header = "Design guides" };
-        _addVerticalGuideMenuItem = new MenuItem { Header = "Add vertical guide here" };
-        _addHorizontalGuideMenuItem = new MenuItem { Header = "Add horizontal guide here" };
-        _toggleGuideLockMenuItem = new MenuItem { Header = "Lock selected guide" };
-        _deleteGuideMenuItem = new MenuItem { Header = "Delete selected guide" };
-        _clearGuidesMenuItem = new MenuItem { Header = "Clear all guides" };
+        _guidesMenuItem = new MenuItem { Header = "设计参考线" };
+        _addVerticalGuideMenuItem = new MenuItem { Header = "在此处添加垂直参考线" };
+        _addHorizontalGuideMenuItem = new MenuItem { Header = "在此处添加水平参考线" };
+        _toggleGuideLockMenuItem = new MenuItem { Header = "锁定所选参考线" };
+        _deleteGuideMenuItem = new MenuItem { Header = "删除所选参考线" };
+        _clearGuidesMenuItem = new MenuItem { Header = "清除所有参考线" };
         _addVerticalGuideMenuItem.Click += (_, _) => AddGuideFromContext(LabelGuideOrientation.Vertical);
         _addHorizontalGuideMenuItem.Click += (_, _) => AddGuideFromContext(LabelGuideOrientation.Horizontal);
         _toggleGuideLockMenuItem.Click += (_, _) => ToggleContextGuideLock();
@@ -1014,8 +1014,8 @@ public sealed class LabelDesignerCanvas : Canvas
         _toggleGuideLockMenuItem.IsEnabled = hasGuide;
         _deleteGuideMenuItem.IsEnabled = hasGuide && !_contextGuide!.IsLocked;
         _toggleGuideLockMenuItem.Header = hasGuide && _contextGuide!.IsLocked
-            ? "Unlock selected guide"
-            : "Lock selected guide";
+            ? "解锁所选参考线"
+            : "锁定所选参考线";
         _clearGuidesMenuItem.IsEnabled = Template?.Guides.Any(guide => !guide.IsLocked) == true;
     }
 

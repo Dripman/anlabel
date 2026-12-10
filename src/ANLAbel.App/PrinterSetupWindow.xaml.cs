@@ -130,7 +130,7 @@ public partial class PrinterSetupWindow : Window
     {
         if (!double.TryParse(WidthBox.Text, out var w) || w <= 0 || !double.TryParse(HeightBox.Text, out var h) || h <= 0)
         {
-            MessageBox.Show(this, "Please enter valid label width and height in mm.", "Printer setup", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "请输入有效的标签宽度和高度（毫米）。", "打印机设置", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
